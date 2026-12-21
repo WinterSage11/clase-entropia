@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teoría de la información</title>
-<meta name="claude:search" content="Laboratorio interactivo en español de teoría de la información en 13 pantallas: el diccionario de Bob con códigos de longitud fija y variable, la regla de los prefijos, una tabla para encontrar prefijos, el reto de asignar códigos a ocho palabras, sus respuestas, la longitud ideal de un código, el cálculo de la entropía y un editor de distribuciones que calcula la entropía y la entropía cruzada entre Bob y Alice, con un diagrama de sus cuatro combinaciones. Es una presentación web o lección interactiva.">
+<meta name="claude:search" content="Laboratorio interactivo en español de teoría de la información en 16 pantallas: el diccionario de Bob con códigos de longitud fija y variable, la regla de los prefijos, una tabla para encontrar prefijos, el reto de asignar códigos a ocho palabras, sus respuestas, la longitud ideal de un código, el cálculo de la entropía y un editor de distribuciones que calcula la entropía y la entropía cruzada entre Bob y Alice, con un diagrama de sus cuatro combinaciones, la conversión de bits a nats, la loss de un modelo y un entrenamiento paso a paso. Es una presentación web o lección interactiva.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -32,8 +32,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .logo{width:30px;height:24px;display:grid;gap:3px}
 .logo i{display:block;height:4px;background:var(--red);border-radius:1px}
 nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
-nav.tabs a{flex:none;display:flex;align-items:center;gap:6px;padding:10px 9px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:16px;white-space:nowrap;min-height:44px}
-nav.tabs a small{font-family:var(--mono);font-size:12px;color:var(--soft)}
+nav.tabs a{flex:none;display:flex;align-items:center;gap:6px;padding:10px 6px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap;min-height:44px}
+nav.tabs a small{font-family:var(--mono);font-size:11px;color:var(--soft)}
 nav.tabs a.on{background:var(--cream);color:var(--red)}
 nav.tabs a.on small{color:var(--red)}
 @media(max-width:900px){.top{flex-wrap:wrap}nav.tabs{margin-left:0;width:100%}}
@@ -58,6 +58,7 @@ section.s.on{display:block}
 .pager .nx{justify-self:end}
 .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:0 16px;min-height:44px;font-size:16px}
 .btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
 .btn.pri{background:var(--bright);border-color:var(--bright);color:#fff;font-weight:600;font-size:19px;padding:0 22px}
 </style>
 <header class="top">
@@ -378,8 +379,57 @@ td code{font-weight:600}
 <p class="cap">El subíndice indica de quién es el código: H<sub>q</sub>(p) también se escribe H(p, q).</p>
 </section>
 
+<style>
+.seg2{display:flex;gap:8px;max-width:320px;margin-bottom:22px}
+.seg2 button{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--ink);font-size:17px}
+.seg2 button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.ub{display:grid;gap:16px}
+.ub .l{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.ub b{font-size:22px;color:var(--red);white-space:nowrap}
+.ub i{display:block;height:22px;border-radius:4px;background:var(--red)}
+.pick{display:grid;gap:10px}
+.pick button{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2.6em;gap:12px;align-items:center;text-align:left;min-height:50px;padding:6px 14px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:18px;color:var(--ink)}
+.pick button.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset;background:var(--cream)}
+.pick i{display:block;height:16px;border-radius:3px;background:var(--c)}
+.pick code{text-align:right}
+.huge{display:block;font-size:clamp(44px,5vw,62px);color:var(--red);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.tbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+<section class="s" id="nats">
+<p class="eye">13 / Bits y nats</p>
+<h2>La misma cantidad, otra unidad</h2>
+<p class="lead">Es como medir en kilómetros o en millas. Los <strong>bits</strong> usan log₂ y los <strong>nats</strong> usan ln, el logaritmo natural.</p>
+<div class="wide">
+<div class="card"><h3>Lo que cuesta cada palabra, en promedio</h3><div class="seg2" id="uBtn" role="group" aria-label="Unidad"></div><div class="ub" id="uBars" aria-live="polite"></div></div>
+<div class="card rt"><h3>Para convertir</h3><span class="huge">× 0.693</span><p style="color:var(--soft);margin:6px 0 0">1 bit = ln(2) ≈ 0.693 nats</p>
+<p class="note">PyTorch usa el logaritmo natural: la loss de clasificación que ves en tus entrenamientos está en <strong>nats</strong>.</p></div>
+</div>
+</section>
+
+<section class="s" id="loss">
+<p class="eye">14 / Loss</p>
+<h2>La loss es la sorpresa del modelo</h2>
+<p class="lead">Ahora <strong>Alice es el modelo</strong> y Bob, los datos. Alice intenta adivinar qué palabra va a decir Bob. Si le daba poca probabilidad, la loss es alta.</p>
+<div class="wide">
+<div class="card"><h3>¿Qué palabra dice Bob?</h3><div class="pick" id="lPick"></div><p class="cap" style="margin-top:12px">Las barras son lo que Alice cree, q(x). Toca una palabra.</p></div>
+<div class="card rt"><h3>Loss de esta palabra</h3><p class="fml" id="lFml"></p><span class="huge" id="lOut" aria-live="polite"></span>
+<p class="note">Si promediamos muchas palabras de Bob, la loss es <strong>1.646 nats</strong>: los 2.375 bits de Bob con el código de Alice. <strong>La loss promedio es la entropía cruzada.</strong></p></div>
+</div>
+</section>
+
+<section class="s" id="entrenar">
+<p class="eye">15 / Entrenar</p>
+<h2>Entrenar es parecerse a los datos</h2>
+<p class="lead">En cada paso, Alice ajusta sus probabilidades para sorprenderse menos con lo que dice Bob.</p>
+<div class="half">
+<div class="card"><h3>Lo que cree Alice</h3><div class="freq" id="tFreq"></div><p class="cap">Barra lisa: Bob, los datos. Barra rayada: Alice, el modelo.</p>
+<div class="tbtn"><button class="btn pri" type="button" id="tStep">Entrenar un paso</button><button class="btn" type="button" id="tAll">Hasta el final</button><button class="btn" type="button" id="tReset">Reiniciar</button></div></div>
+<div class="card rt"><div class="chd"><h3>Loss promedio</h3><b id="tLoss"></b></div><svg class="gsvg" id="gTrain" viewBox="0 0 640 330" role="img" aria-label="Loss promedio en cada paso de entrenamiento"></svg><p class="note" id="tMsg" aria-live="polite"></p></div>
+</div>
+</section>
+
 <section class="s" id="referencias">
-<p class="eye">13 / Referencias</p>
+<p class="eye">16 / Referencias</p>
 <h2>Referencias</h2>
 <ul class="refs">
 <li><b>Visual Information Theory</b><span>Christopher Olah, colah’s blog, 2015. Fuente principal: la historia de Bob y Alice, los códigos, la entropía y la entropía cruzada.</span><a href="https://colah.github.io/posts/2015-09-Visual-Information/" target="_blank" rel="noopener">colah.github.io/posts/2015-09-Visual-Information</a></li>
@@ -398,9 +448,9 @@ td code{font-weight:600}
 {
 const $=id=>document.getElementById(id);
 const L2=Math.log2;
-const S=['inicio','codigos','variable','regla','como-elegir','prefijos','respuestas','longitud-ideal','entropia','probabilidad','alice','cruzada','referencias'];
-const NAMES=['Inicio','La historia de Bob','Longitud variable','La regla','Encontrar prefijos','Reto','Respuestas','La longitud ideal','Calcular la entropía','Incertidumbre','Bob y Alice','Entropía cruzada','Referencias'];
-const TABS=[['01','Inicio',[0]],['02–03','La historia de Bob',[1,2]],['04–05','La regla',[3,4]],['06','Reto',[5]],['07','Respuestas',[6]],['08–10','Probabilidad',[7,8,9]],['11–12','Entropía cruzada',[10,11]]];
+const S=['inicio','codigos','variable','regla','como-elegir','prefijos','respuestas','longitud-ideal','entropia','probabilidad','alice','cruzada','nats','loss','entrenar','referencias'];
+const NAMES=['Inicio','La historia de Bob','Longitud variable','La regla','Encontrar prefijos','Reto','Respuestas','La longitud ideal','Calcular la entropía','Incertidumbre','Bob y Alice','Entropía cruzada','Bits y nats','Loss','Entrenar','Referencias'];
+const TABS=[['01','Inicio',[0]],['02–03','La historia de Bob',[1,2]],['04–05','La regla',[3,4]],['06','Reto',[5]],['07','Respuestas',[6]],['08–10','Probabilidad',[7,8,9]],['11–12','Entropía cruzada',[10,11]],['13–15','Loss',[12,13,14]]];
 $('tabs').innerHTML=TABS.map(([n,t,ix])=>`<a href="#${S[ix[0]]}" data-ix="${ix.join(',')}"><small>${n}</small>${t}</a>`).join('');
 
 function route(){
@@ -591,7 +641,48 @@ function quadDraw(){
   $('quad').innerHTML=`<span></span><div class="ch">Código de Bob<small>corto para «perro»</small></div><div class="ch">Código de Alice<small>corto para «gato»</small></div><div class="rh">🐶 Habla Bob<small>distribución p</small></div>${cell(QUAD[0])}${cell(QUAD[1])}<div class="rh">🐱 Habla Alice<small>distribución q</small></div>${cell(QUAD[2])}${cell(QUAD[3])}`;
 }
 
-function start(d){d=d||{};if(d.codes)st.codes=d.codes;if(d.rows)st.rows=d.rows;if(Array.isArray(d.ev))ev=d.ev;rDraw();lenDraw();optDraw();quadDraw();whoDraw();eDraw(true);route();}
+/* bits y nats */
+let nat=false;
+function unitDraw(){
+  $('uBtn').innerHTML=['Bits','Nats'].map((n,k)=>`<button type="button" class="${nat===!!k?'on':''}" data-k="${k}" aria-pressed="${nat===!!k}">${n}</button>`).join('');
+  $('uBars').innerHTML=[['Bob con su propio código',avgL(PB,VAR)],['Alice con el código de Bob',avgL(Q,VAR)],['Bob con el código de Alice',avgL(PB,QC)]].map(([n,v])=>`<div><div class="l"><span>${n}</span><b>${nat?(v*Math.LN2).toFixed(3)+' nats':v+' bits'}</b></div><i style="width:${v/2.375*100}%"></i></div>`).join('');
+}
+$('uBtn').addEventListener('click',e=>{const b=e.target.closest('button');if(b){nat=b.dataset.k==='1';unitDraw();}});
+
+/* loss: Alice (q) es el modelo, Bob (p) los datos */
+let said=0;
+function lossDraw(){
+  $('lPick').innerHTML=BOB.map((w,k)=>`<button type="button" class="${k===said?'on':''}" style="--c:${w.c}" data-k="${k}" aria-pressed="${k===said}"><span><span aria-hidden="true">${w.e}</span> ${w.n}</span><i style="width:${Q[k]*200}%"></i><code>${QF[k]}</code></button>`).join('');
+  $('lFml').textContent=`loss = −ln(${QF[said]})`;
+  $('lOut').textContent=(-Math.log(Q[said])).toFixed(3)+' nats';
+}
+$('lPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){said=+b.dataset.k;lossDraw();}});
+
+/* entrenar: descenso de gradiente sobre los logits de Alice (gradiente = q − p) */
+const TMAX=20,LR=1;
+const soft=z=>{const e=z.map(Math.exp),t=e.reduce((a,b)=>a+b,0);return e.map(v=>v/t);};
+const RUN=[Q.map(Math.log)];
+for(let k=0;k<TMAX;k++){const z=RUN[k],q=soft(z);RUN.push(z.map((v,i)=>v-LR*(q[i]-PB[i])));}
+const TQ=RUN.map(soft),TL=TQ.map(q=>PB.reduce((s,p,i)=>s-p*Math.log(q[i]),0)),FLOOR=PB.reduce((s,p)=>s-p*Math.log(p),0);
+let tk=0;
+function trainDraw(){
+  const q=TQ[tk],pc=v=>Math.round(v*1000)/10+' %';
+  $('tFreq').innerHTML=BOB.map((w,k)=>`<div class="f" style="--c:${w.c}"><span><span aria-hidden="true">${w.e}</span> ${w.n}</span><div class="bars"><div class="b"><i style="width:${w.p*110}%"></i>Bob ${pc(w.p)}</div><div class="b al"><i style="width:${q[k]*110}%"></i>Alice ${pc(q[k])}</div></div></div>`).join('');
+  $('tLoss').textContent=TL[tk].toFixed(3)+' nats';
+  const L=60,R=620,T=20,B=270,X=k=>L+k/TMAX*(R-L),Y=v=>B-v/1.8*(B-T);
+  let s=[0,.5,1,1.5].map(v=>`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'#e1e1e1':'#888'}"/><text x="${L-10}" y="${Y(v)+5}" text-anchor="end" font-size="15">${v}</text>`).join('')+[0,5,10,15,20].map(k=>`<text x="${X(k)}" y="${B+22}" text-anchor="middle" font-size="15">${k}</text>`).join('');
+  s+=`<text x="${(L+R)/2}" y="${B+48}" text-anchor="middle" font-size="16">Pasos de entrenamiento</text>`;
+  s+=`<line x1="${L}" x2="${R}" y1="${Y(FLOOR)}" y2="${Y(FLOOR)}" stroke="#222" stroke-width="2" stroke-dasharray="7 5"/><text x="${R}" y="${Y(FLOOR)+22}" text-anchor="end" font-size="16" font-weight="600">Entropía de Bob: ${FLOOR.toFixed(3)}</text>`;
+  s+=`<polyline fill="none" stroke="#cc0000" stroke-width="3.5" points="${TL.slice(0,tk+1).map((v,k)=>X(k)+','+Y(v)).join(' ')}"/><circle cx="${X(tk)}" cy="${Y(TL[tk])}" r="7" fill="#cc0000"/>`;
+  $('gTrain').innerHTML=s;
+  $('tMsg').textContent=tk===0?'Alice todavía cree que Bob habla sobre todo de gatos.':tk<TMAX?`Paso ${tk}. Todavía sobran ${(TL[tk]-FLOOR).toFixed(3)} nats: esa es la divergencia KL.`:'Alice ya habla casi igual que Bob y la KL es casi cero. La loss no llega a 0, porque nadie puede adivinar siempre qué va a decir Bob.';
+  $('tStep').disabled=$('tAll').disabled=tk>=TMAX;
+}
+$('tStep').onclick=()=>{tk=Math.min(TMAX,tk+1);trainDraw();};
+$('tAll').onclick=()=>{tk=TMAX;trainDraw();};
+$('tReset').onclick=()=>{tk=0;trainDraw();};
+
+function start(d){d=d||{};if(d.codes)st.codes=d.codes;if(d.rows)st.rows=d.rows;if(Array.isArray(d.ev))ev=d.ev;rDraw();lenDraw();optDraw();quadDraw();whoDraw();unitDraw();lossDraw();trainDraw();eDraw(true);route();}
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
