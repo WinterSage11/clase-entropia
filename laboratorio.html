@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teoría de la información</title>
-<meta name="claude:search" content="Laboratorio interactivo en español de teoría de la información en 16 pantallas: el diccionario de Bob con códigos de longitud fija y variable, la regla de los prefijos, una tabla para encontrar prefijos, el reto de asignar códigos a ocho palabras, sus respuestas, la longitud ideal de un código, el cálculo de la entropía y un editor de distribuciones que calcula la entropía y la entropía cruzada entre Bob y Alice, con un diagrama de sus cuatro combinaciones, la conversión de bits a nats, la loss de un modelo y un entrenamiento paso a paso. Es una presentación web o lección interactiva.">
+<meta name="claude:search" content="Laboratorio interactivo en español de teoría de la información en 17 pantallas: el diccionario de Bob con códigos de longitud fija y variable, la regla de los prefijos, una tabla para encontrar prefijos, el reto de asignar códigos a ocho palabras, sus respuestas, la longitud ideal de un código, el cálculo de la entropía y un editor de distribuciones que calcula la entropía y la entropía cruzada entre Bob y Alice, con un diagrama de sus cuatro combinaciones, la conversión de bits a nats, la loss de un modelo, un entrenamiento paso a paso y cómo saber si una loss es buena. Es una presentación web o lección interactiva.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -428,15 +428,42 @@ td code{font-weight:600}
 </div>
 </section>
 
+<style>
+.pick.two2 button{grid-template-columns:minmax(0,1fr) auto}
+.pick.two2 code{font-weight:600}
+.scale{position:relative;margin:50px 0 34px;font-size:15px;color:var(--soft)}
+.scale .tr{display:flex;height:30px;border-radius:5px;overflow:hidden}
+.scale .tr i{display:block;border-right:2px solid #fff}
+.scale .up,.scale .dn{position:absolute;white-space:nowrap}
+.scale .up{bottom:100%;margin-bottom:6px;transform:translateX(-100%)}
+.scale .dn{top:100%;margin-top:6px}
+.scale .mk{position:absolute;top:-5px;height:40px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px #fff;transition:left .3s}
+</style>
+<section class="s" id="buena">
+<p class="eye">16 / Leer la loss</p>
+<h2>¿Mi loss es buena o mala?</h2>
+<p class="lead">Sola, no dice nada: hay que compararla. La primera referencia es <strong>adivinar al azar</strong>, que cuesta ln(número de opciones). Bob tiene 4 palabras: ln(4) = 1.386.</p>
+<div class="wide">
+<div class="card"><h3>Elige una loss promedio</h3>
+<div class="pick two2" id="bPick"></div>
+<div class="scale" aria-hidden="true"><span class="up" style="left:60.65%">Entropía de Bob 1.213</span><div class="tr"><i style="width:60.65%;background:#dcdcdc"></i><i style="width:8.65%;background:#5f6b76"></i><i style="flex:1;background:#f5b0b0;border:0"></i></div><span class="mk" id="bMk"></span><span class="dn" style="left:69.3%">Azar 1.386</span></div>
+</div>
+<div class="card rt"><h3>Es como dudar entre…</h3><span class="huge" id="bOut" aria-live="polite"></span><p style="color:var(--soft);margin:6px 0 0" id="bFml"></p>
+<p class="note" id="bMsg" aria-live="polite"></p></div>
+</div>
+<p class="note"><strong>¿Y en PyTorch?</strong> Un modelo no da probabilidades, sino números sueltos: los logits. <strong>Softmax</strong> los convierte en probabilidades, y <code>CrossEntropyLoss</code> ya lo hace por dentro: dale los logits directo.</p>
+</section>
+
 <section class="s" id="referencias">
-<p class="eye">16 / Referencias</p>
+<p class="eye">17 / Referencias</p>
 <h2>Referencias</h2>
 <ul class="refs">
 <li><b>Visual Information Theory</b><span>Christopher Olah, colah’s blog, 2015. Fuente principal: la historia de Bob y Alice, los códigos, la entropía y la entropía cruzada.</span><a href="https://colah.github.io/posts/2015-09-Visual-Information/" target="_blank" rel="noopener">colah.github.io/posts/2015-09-Visual-Information</a></li>
+<li><b>CrossEntropyLoss</b><span>Documentación oficial de PyTorch. Fuente de las pantallas de loss: logits, softmax y logaritmo.</span><a href="https://docs.pytorch.org/docs/main/generated/torch.nn.CrossEntropyLoss.html" target="_blank" rel="noopener">docs.pytorch.org/docs/main/generated/torch.nn.CrossEntropyLoss.html</a></li>
 </ul>
 <h3 style="margin-top:34px">Para profundizar</h3>
 <ul class="refs" style="margin-top:0">
-<li><b>A Mathematical Theory of Communication</b><span>Claude E. Shannon, Bell System Technical Journal, 1948. El artículo que dio origen a la teoría de la información.</span></li>
+<li><b>A Mathematical Theory of Communication</b><span>Claude E. Shannon, Bell System Technical Journal, 1948. El artículo que dio origen a la teoría de la información.</span><a href="https://people.csail.mit.edu/dmoshkov/courses/codes/shannon1948.pdf" target="_blank" rel="noopener">people.csail.mit.edu/dmoshkov/courses/codes/shannon1948.pdf</a></li>
 <li><b>Elements of Information Theory</b><span>Thomas M. Cover y Joy A. Thomas, 2.ª edición, Wiley, 2006. El libro de texto de referencia.</span></li>
 </ul>
 </section>
@@ -448,9 +475,9 @@ td code{font-weight:600}
 {
 const $=id=>document.getElementById(id);
 const L2=Math.log2;
-const S=['inicio','codigos','variable','regla','como-elegir','prefijos','respuestas','longitud-ideal','entropia','probabilidad','alice','cruzada','nats','loss','entrenar','referencias'];
-const NAMES=['Inicio','La historia de Bob','Longitud variable','La regla','Encontrar prefijos','Reto','Respuestas','La longitud ideal','Calcular la entropía','Incertidumbre','Bob y Alice','Entropía cruzada','Bits y nats','Loss','Entrenar','Referencias'];
-const TABS=[['01','Inicio',[0]],['02–03','La historia de Bob',[1,2]],['04–05','La regla',[3,4]],['06','Reto',[5]],['07','Respuestas',[6]],['08–10','Probabilidad',[7,8,9]],['11–12','Entropía cruzada',[10,11]],['13–15','Loss',[12,13,14]]];
+const S=['inicio','codigos','variable','regla','como-elegir','prefijos','respuestas','longitud-ideal','entropia','probabilidad','alice','cruzada','nats','loss','entrenar','buena','referencias'];
+const NAMES=['Inicio','La historia de Bob','Longitud variable','La regla','Encontrar prefijos','Reto','Respuestas','La longitud ideal','Calcular la entropía','Incertidumbre','Bob y Alice','Entropía cruzada','Bits y nats','Loss','Entrenar','Leer la loss','Referencias'];
+const TABS=[['01','Inicio',[0]],['02–03','La historia de Bob',[1,2]],['04–05','La regla',[3,4]],['06','Reto',[5]],['07','Respuestas',[6]],['08–10','Probabilidad',[7,8,9]],['11–12','Entropía cruzada',[10,11]],['13–16','Loss',[12,13,14,15]]];
 $('tabs').innerHTML=TABS.map(([n,t,ix])=>`<a href="#${S[ix[0]]}" data-ix="${ix.join(',')}"><small>${n}</small>${t}</a>`).join('');
 
 function route(){
@@ -690,7 +717,25 @@ $('tStep').onclick=()=>{tk=Math.min(TMAX,tk+1);trainDraw();};
 $('tAll').onclick=()=>{tk=TMAX;trainDraw();};
 $('tReset').onclick=()=>{tk=0;trainDraw();};
 
-function start(d){d=d||{};if(d.codes)st.codes=d.codes;if(d.rows)st.rows=d.rows;if(Array.isArray(d.ev))ev=d.ev;rDraw();lenDraw();optDraw();quadDraw();whoDraw();unitDraw();lossDraw();trainDraw();eDraw(true);route();}
+/* ¿la loss es buena o mala? */
+const LOSSES=[
+  ['Alice antes de entrenar',TL[0],'Peor que adivinar al azar: duda más que si eligiera entre las 4 palabras sin saber nada. Apuesta por «gato», pero Bob habla más de perros.'],
+  ['Adivinar al azar',Math.log(4),'Le da 1/4 a cada palabra. Es más o menos donde empieza un modelo sin entrenar.'],
+  ['Alice ya entrenada',FLOOR,'Lo mejor posible con Bob: llegó a su entropía. Es buena, aunque no sea cero.'],
+  ['Una loss de 0.5',.5,'Demasiado buena: está por debajo de la entropía de Bob. Lo más probable es que el modelo haya memorizado sus datos.']];
+let bk=0;
+function goodDraw(){
+  const [,v,m]=LOSSES[bk];
+  $('bPick').innerHTML=LOSSES.map(([n,l],k)=>`<button type="button" class="${k===bk?'on':''}" data-k="${k}" aria-pressed="${k===bk}"><span>${n}</span><code>${+l.toFixed(3)}</code></button>`).join('');
+  $('bMk').style.left=v/2*100+'%';
+  const pp=Math.exp(v);
+  $('bOut').textContent=+pp.toFixed(1)+' palabras';
+  $('bFml').innerHTML=`Perplejidad = e<sup>loss</sup> = e<sup>${+v.toFixed(3)}</sup>`;
+  $('bMsg').textContent=m;
+}
+$('bPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){bk=+b.dataset.k;goodDraw();}});
+
+function start(d){d=d||{};if(d.codes)st.codes=d.codes;if(d.rows)st.rows=d.rows;if(Array.isArray(d.ev))ev=d.ev;rDraw();lenDraw();optDraw();quadDraw();whoDraw();unitDraw();lossDraw();trainDraw();goodDraw();eDraw(true);route();}
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
