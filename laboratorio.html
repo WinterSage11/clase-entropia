@@ -466,6 +466,14 @@ function route(){
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
+/* flechas ← → para cambiar de pantalla; dentro de un campo de texto mueven el cursor */
+addEventListener('keydown',e=>{
+  const d={ArrowRight:1,ArrowLeft:-1}[e.key];
+  if(!d||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,textarea,select'))return;
+  const i=Math.max(0,S.indexOf(location.hash.slice(1)))+d;
+  if(i<0||i>=S.length)return;
+  e.preventDefault();location.hash=S[i];
+});
 
 /* datos */
 const BOB=[{n:'perro',e:'🐶',p:1/2,f:'1/2',c:'#cc0000'},{n:'gato',e:'🐱',p:1/4,f:'1/4',c:'#5f6b76'},{n:'pez',e:'🐟',p:1/8,f:'1/8',c:'#2f78c4'},{n:'ave',e:'🐦',p:1/8,f:'1/8',c:'#4b4fcf'}];
