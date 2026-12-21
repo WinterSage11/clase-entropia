@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teoría de la información</title>
-<meta name="claude:search" content="Laboratorio interactivo en español de teoría de la información en 10 pantallas: el diccionario de Bob con códigos de longitud fija y variable, la regla de los prefijos, una tabla para encontrar prefijos, el reto de asignar códigos a ocho palabras, sus respuestas, el logaritmo base 2, la información de un evento y un editor de distribuciones que calcula la entropía. Es una presentación web o lección interactiva.">
+<meta name="claude:search" content="Laboratorio interactivo en español de teoría de la información en 13 pantallas: el diccionario de Bob con códigos de longitud fija y variable, la regla de los prefijos, una tabla para encontrar prefijos, el reto de asignar códigos a ocho palabras, sus respuestas, la longitud ideal de un código, el cálculo de la entropía y un editor de distribuciones que calcula la entropía y la entropía cruzada entre Bob y Alice, con un diagrama de sus cuatro combinaciones. Es una presentación web o lección interactiva.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fbfaf8;--ink:#2b2a35;--soft:#6c6a72;--line:#e7e2dc;--panel:#ffffff;--cream:#f4ece4;--red:#b5473a;--org:#d9661f;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root{color-scheme:light;--bg:#fafafa;--ink:#222222;--soft:#666666;--line:#e1e1e1;--panel:#ffffff;--cream:#fdeaea;--red:#cc0000;--bright:#ec0000;--mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip;border-top:4px solid var(--red)}
@@ -18,7 +18,7 @@ h3{font-size:24px;letter-spacing:-.03em;margin-bottom:12px}
 p{margin:0 0 1em}
 code,.m{font-family:var(--mono)}
 button{font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--bright);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,9 +31,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .brand span{color:var(--soft)}
 .logo{width:30px;height:24px;display:grid;gap:3px}
 .logo i{display:block;height:4px;background:var(--red);border-radius:1px}
-nav.tabs{display:flex;gap:6px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
-nav.tabs a{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:18px;min-height:44px}
-nav.tabs a small{font-family:var(--mono);font-size:13px;color:var(--soft)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav.tabs a{flex:none;display:flex;align-items:center;gap:6px;padding:10px 9px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:16px;white-space:nowrap;min-height:44px}
+nav.tabs a small{font-family:var(--mono);font-size:12px;color:var(--soft)}
 nav.tabs a.on{background:var(--cream);color:var(--red)}
 nav.tabs a.on small{color:var(--red)}
 @media(max-width:900px){.top{flex-wrap:wrap}nav.tabs{margin-left:0;width:100%}}
@@ -49,8 +49,8 @@ section.s.on{display:block}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;margin-top:22px;align-items:start}
 .half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
 @media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr)}}
-.chip{display:inline-block;font-family:var(--mono);background:var(--cream);padding:4px 9px;border-radius:4px;margin:0 6px 6px 0;font-size:17px;color:#8a3a2e}
-.note{background:#f3efea;border-left:3px solid var(--red);padding:12px 18px;color:#55535c;margin-top:16px;border-radius:0 6px 6px 0}
+.chip{display:inline-block;font-family:var(--mono);background:var(--cream);padding:4px 9px;border-radius:4px;margin:0 6px 6px 0;font-size:17px;color:#990000}
+.note{background:#f5f5f5;border-left:3px solid var(--red);padding:12px 18px;color:#4a4a4a;margin-top:16px;border-radius:0 6px 6px 0}
 .pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;font-size:17px}
 .pager a{color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .pager a:hover{color:var(--red);text-decoration:underline}
@@ -58,7 +58,7 @@ section.s.on{display:block}
 .pager .nx{justify-self:end}
 .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:0 16px;min-height:44px;font-size:16px}
 .btn:hover{border-color:var(--ink)}
-.btn.pri{background:var(--org);border-color:var(--org);color:#fff;font-weight:600;font-size:19px;padding:0 22px}
+.btn.pri{background:var(--bright);border-color:var(--bright);color:#fff;font-weight:600;font-size:19px;padding:0 22px}
 </style>
 <header class="top">
 <a class="brand" href="#inicio"><span class="logo" aria-hidden="true"><i style="width:100%"></i><i style="width:75%"></i><i style="width:100%"></i><i style="width:60%"></i></span><span><span>Laboratorio de</span><b>información</b></span></a>
@@ -69,18 +69,18 @@ section.s.on{display:block}
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center;padding-top:20px}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
-.ttl{border:2px solid #c9a6a0;padding:10px 18px 18px;display:inline-block;margin:16px 0 18px}
+.ttl{border:2px solid #f0b3b3;padding:10px 18px 18px;display:inline-block;margin:16px 0 18px}
 .ttl h1{font-size:clamp(52px,8vw,108px);letter-spacing:-.06em;line-height:.92;font-weight:800}
-.ttl h1 em{font-style:normal;color:var(--org);display:block}
-.fig{background:linear-gradient(135deg,#a63f1c,#e0801f);color:#fff;border-radius:14px;padding:30px 36px;box-shadow:0 18px 40px rgba(120,50,10,.25)}
+.ttl h1 em{font-style:normal;color:var(--bright);display:block}
+.fig{background:linear-gradient(135deg,#990000,#ec0000);color:#fff;border-radius:14px;padding:30px 36px;box-shadow:0 18px 40px rgba(153,0,0,.25)}
 .fig .hd{display:flex;justify-content:space-between;font-family:var(--mono);font-size:14px;letter-spacing:.1em;font-weight:600}
 .fig h3{font-size:clamp(30px,3.6vw,46px);letter-spacing:-.05em;margin:28px 0 24px;line-height:1.05}
 .fbits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:22px}
-.fbits span{font-family:var(--mono);font-size:15px;text-align:center;padding:7px 0;color:#4a2a14;border-right:1px solid rgba(255,255,255,.35)}
+.fbits span{font-family:var(--mono);font-size:15px;text-align:center;padding:7px 0;color:#5a0000;border-right:1px solid rgba(255,255,255,.35)}
 .big{display:flex;align-items:center;gap:18px}
 .big b{font-size:clamp(48px,6vw,74px);letter-spacing:-.04em;font-weight:700}
 .big span{font-size:17px;font-weight:600;line-height:1.3}
-.start{display:grid;grid-template-columns:14em minmax(0,1fr);gap:20px;background:#f3efea;border-left:3px solid var(--red);padding:22px 28px;margin-top:40px;color:var(--soft);align-items:center}
+.start{display:grid;grid-template-columns:14em minmax(0,1fr);gap:20px;background:#f5f5f5;border-left:3px solid var(--red);padding:22px 28px;margin-top:40px;color:var(--soft);align-items:center}
 .start b{color:var(--red);font-weight:600}
 @media(max-width:600px){.start{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -104,7 +104,7 @@ section.s.on{display:block}
 
 <style>
 .words{display:grid;gap:12px}
-.word{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;background:#f8f6f3;font-size:19px;color:#55535c}
+.word{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;background:#f8f8f8;font-size:19px;color:#4a4a4a}
 .word .em{font-size:22px}
 .word .ar{color:var(--soft)}
 .word .cd{font-family:var(--mono);font-weight:600;color:#fff;background:var(--c);padding:3px 12px;border-radius:4px;font-size:18px;min-width:3.2em;text-align:center}
@@ -113,7 +113,7 @@ section.s.on{display:block}
 .area{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;margin-top:30px}
 .ylab{display:flex;flex-direction:column;font-family:var(--mono);font-size:13px;color:var(--soft);text-align:right}
 .ylab div{display:flex;align-items:center;justify-content:flex-end;gap:10px;overflow:hidden;white-space:nowrap}
-.plot{position:relative;height:270px;background:#f7f5f2;border-bottom:1px solid #bbb;border-left:1px solid #bbb;display:flex;flex-direction:column}
+.plot{position:relative;height:270px;background:#f7f7f7;border-bottom:1px solid #bbb;border-left:1px solid #bbb;display:flex;flex-direction:column}
 .plot .row{display:flex;min-height:0}
 .plot .cell{color:#fff;font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.55);overflow:hidden;transition:width .35s}
 .plot .dash{position:absolute;top:0;bottom:0;border-left:1.5px dashed #777}
@@ -157,15 +157,15 @@ section.s.on{display:block}
 .grow{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center}
 .grow>span{font-family:var(--mono);font-size:13px;color:var(--soft)}
 .gcells{display:flex;gap:4px}
-.gc{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:#f4f2ef;border-radius:4px;font-family:var(--mono);font-size:14px;color:#55535c;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px;overflow:hidden;white-space:nowrap}
+.gc{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:#f4f4f4;border-radius:4px;font-family:var(--mono);font-size:14px;color:#4a4a4a;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px;overflow:hidden;white-space:nowrap}
 .gc:hover{border-color:var(--ink)}
 .gc.ch{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
-.gc.cf{background:repeating-linear-gradient(135deg,#efebe6 0 6px,#e3ddd6 6px 8px);color:#9a948c}
+.gc.cf{background:repeating-linear-gradient(135deg,#eeeeee 0 6px,#dcdcdc 6px 8px);color:#8a8a8a}
 .gc.as{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
 .legend{display:flex;gap:8px;margin:0 0 14px}
 .legend span{font-size:15px;padding:3px 10px;border-radius:4px}
 .legend .a{background:var(--red);color:#fff;font-weight:600}
-.legend .b{background:repeating-linear-gradient(135deg,#efebe6 0 6px,#e3ddd6 6px 8px);color:#6c6a72}
+.legend .b{background:repeating-linear-gradient(135deg,#eeeeee 0 6px,#dcdcdc 6px 8px);color:#666666}
 </style>
 <section class="s" id="como-elegir">
 <p class="eye">05 / La regla en práctica</p>
@@ -186,13 +186,13 @@ section.s.on{display:block}
 <style>
 .cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:18px}
 @media(max-width:900px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.an{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:6px;background:#f8f6f3;padding:12px 6px;text-align:center;min-height:44px;color:#55535c}
+.an{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:6px;background:#f8f8f8;padding:12px 6px;text-align:center;min-height:44px;color:#4a4a4a}
 .an .em{font-size:24px;display:block}
 .an b{display:block;font-size:20px;color:var(--c);margin-top:4px}
 .an small{font-family:var(--mono);font-size:13px;color:var(--soft)}
 .an.sel{background:#fff;box-shadow:0 0 0 2px var(--c) inset}
 .an.done small{color:var(--ink);font-weight:600}
-.cnt{font-family:var(--mono);font-size:14px;color:var(--soft);background:#f3efea;padding:6px 12px;border-radius:4px}
+.cnt{font-family:var(--mono);font-size:14px;color:var(--soft);background:#f5f5f5;padding:6px 12px;border-radius:4px}
 .acts{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .gwrap{overflow-x:auto}
 .gwrap .grid{min-width:560px}
@@ -202,7 +202,7 @@ th{font-weight:500;color:var(--soft);font-size:16px}
 td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:10px}
 td code{font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}
-.stats div{background:#f3efea;border-radius:6px;padding:12px 14px;color:var(--soft);font-size:15px}
+.stats div{background:#f5f5f5;border-radius:6px;padding:12px 14px;color:var(--soft);font-size:15px}
 .stats b{display:block;font-size:30px;color:var(--red);font-weight:600;line-height:1.2}
 .stats b small{font-size:14px;color:var(--soft);font-weight:400}
 .sub2{color:var(--soft);margin:-4px 0 18px}
@@ -240,36 +240,64 @@ td code{font-weight:600}
 
 <style>
 .gsvg{width:100%;height:auto;display:block}
-.gsvg text{font-family:"Fira Sans",sans-serif;fill:#55535c}
+.gsvg text{font-family:"Fira Sans",sans-serif;fill:#4a4a4a}
 .vals{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .vals button{min-width:48px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:17px;color:var(--ink)}
 .vals button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 .res{font-size:clamp(30px,3.4vw,44px);color:var(--red);font-weight:500;letter-spacing:-.02em;margin:6px 0 14px}
 </style>
-<section class="s" id="logaritmo">
-<p class="eye">08 / El logaritmo base 2</p>
-<h2>¿A qué potencia elevamos el 2?</h2>
-<p class="lead">Eso pregunta <code>log₂(x)</code>. Como 2<sup>3</sup> = 8, el logaritmo de 8 en base 2 es 3.</p>
-<div class="two" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
-<div class="card"><h3>Gráfica de log₂(x)</h3><svg class="gsvg" id="gLog" viewBox="0 0 640 380" role="img" aria-label="Gráfica de logaritmo base 2"></svg><p class="cap">Al duplicar x, el logaritmo sube una unidad.</p></div>
-<div class="card rt"><h3>Prueba un valor de x</h3><div class="res" id="logRes"></div><div class="vals" id="logVals"></div>
-<p class="note">Entre 0 y 1, el resultado es negativo: 2<sup>−1</sup> = 1/2. En x = 0, el logaritmo no está definido.</p></div>
+<style>
+.wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+@media(max-width:860px){.wide{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
+.steps li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 14px;background:#f5f5f5;border-radius:6px;padding:10px 14px;color:var(--soft);font-size:16px}
+.steps b{font-family:var(--mono);font-size:17px;font-weight:600;color:var(--ink)}
+.steps li:last-child{background:var(--cream)}
+.steps li:last-child b{color:var(--red)}
+.fml{font-family:var(--mono);font-size:clamp(18px,2.2vw,25px);font-weight:600;color:var(--red);margin:0 0 14px}
+.hcalc td,.hcalc th{padding:8px 6px}
+.hcalc .r{text-align:right;font-family:var(--mono)}
+.hcalc tfoot td{border-bottom:0;font-weight:700;color:var(--red);font-size:20px}
+.opts{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:14px 0 4px}
+.opts i{aspect-ratio:1;border-radius:3px;background:#e1e1e1}
+.opts i.on{background:var(--red)}
+.refs{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px;max-width:900px}
+.refs li{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:18px 24px}
+.refs b{display:block;font-size:21px;font-weight:600;line-height:1.3}
+.refs span{display:block;color:var(--soft)}
+.refs a{color:var(--red);overflow-wrap:anywhere}
+</style>
+<section class="s" id="longitud-ideal">
+<p class="eye">08 / Calcular la entropía</p>
+<h2>¿Cuánto debe medir cada código?</h2>
+<p class="lead">Un código corto sale caro: bloquea a todos los que empiezan igual. El mejor reparto es <strong>gastar en cada palabra justo su probabilidad</strong>, y de ahí sale la longitud ideal.</p>
+<div class="wide">
+<div class="card"><h3>Longitud ideal según la probabilidad</h3><svg class="gsvg" id="gLen" viewBox="0 0 640 380" role="img" aria-label="Gráfica de la longitud ideal, logaritmo base 2 de 1 entre p"></svg><p class="cap">Cada vez que la probabilidad se reduce a la mitad, el código ideal crece un bit.</p></div>
+<div class="card rt"><h3>Del costo a la longitud</h3>
+<ol class="steps"><li>Un código de L bits cuesta<b>1 / 2<sup>L</sup></b></li><li>Despejamos la longitud<b>L = log₂(1 / costo)</b></li><li>Gastamos costo = p(x)<b>L(x) = log₂(1 / p(x))</b></li></ol>
+<h3>Prueba una probabilidad</h3><div class="res" id="lenRes"></div><div class="vals" id="lenVals"></div>
+<p class="note" id="lenMsg"></p></div>
 </div>
 </section>
 
-<section class="s" id="informacion">
-<p class="eye">09 / De probabilidad a información</p>
-<h2>Cuanto más raro, más informa</h2>
-<p class="lead">Para una probabilidad mayor que cero, usamos <code>I(p) = −log₂(p)</code>. Como p no supera 1, el signo menos hace que la información sea no negativa.</p>
-<div class="two" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
-<div class="card"><h3>Gráfica de −log₂(p)</h3><svg class="gsvg" id="gInf" viewBox="0 0 640 380" role="img" aria-label="Gráfica de menos logaritmo base 2 de p"></svg></div>
-<div class="card rt"><h3>Prueba una probabilidad</h3><div class="res" id="infRes"></div><div class="vals" id="infVals"></div>
-<p class="note">En el reto, las palabras con probabilidad 1/2 y 1/16 usaban 1 y 4 bits. Esta medida también admite fracciones de bit para otras probabilidades.</p></div>
+<section class="s" id="entropia">
+<p class="eye">09 / Calcular la entropía</p>
+<h2>El promedio que nadie puede bajar</h2>
+<p class="lead">La <strong>entropía</strong> es la longitud media de los mensajes con el mejor código posible. Ya sabemos cuánto mide cada código, así que podemos calcularla.</p>
+<div class="half">
+<div class="card"><h3>La entropía de Bob</h3><p class="fml">H(p) = Σ p(x) log₂(1 / p(x))</p>
+<table class="hcalc"><thead><tr><th>Palabra</th><th class="r">p(x)</th><th class="r">Bits</th><th class="r">p(x) × bits</th></tr></thead><tbody id="hBob"></tbody><tfoot><tr><td colspan="3">Entropía</td><td class="r" id="hBobT"></td></tr></tfoot></table>
+<p class="cap">También se escribe H(p) = −Σ p(x) log₂(p(x)). Es lo mismo, porque log(1/a) = −log(a).</p></div>
+<div class="card rt"><h3>También mide la incertidumbre</h3>
+<p style="color:var(--soft);margin:0 0 10px">¿Cuántas cosas pueden pasar, todas igual de probables?</p>
+<div class="vals" id="optVals"></div><div class="opts" id="optDots" aria-hidden="true"></div><div class="res" id="optRes"></div>
+<p class="note" id="optMsg"></p></div>
 </div>
+<p class="note">Si la probabilidad se concentra en pocas opciones, los mensajes pueden ser cortos. Si se reparte entre muchas, tienen que ser más largos. <strong>A mayor incertidumbre, más aprendemos en promedio al conocer el resultado.</strong></p>
 </section>
 
 <style>
-.ent{background:#f3efea;border-left:3px solid var(--red);padding:18px 24px;border-radius:0 8px 8px 0;margin-bottom:22px}
+.ent{background:#f5f5f5;border-left:3px solid var(--red);padding:18px 24px;border-radius:0 8px 8px 0;margin-bottom:22px}
 .ent h3{margin-bottom:4px}
 .ent .m{color:var(--soft);font-size:18px}
 .ent b{display:block;font-size:clamp(44px,5vw,62px);color:var(--red);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:6px}
@@ -296,6 +324,73 @@ td code{font-weight:600}
 </div>
 </section>
 
+<style>
+.freq{display:grid;gap:14px;margin:4px 0 16px}
+.freq .f{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:4px 12px;align-items:center}
+.freq .f>span{font-size:18px}
+.freq .bars{display:grid;gap:4px}
+.freq .b{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);white-space:nowrap}
+.freq .b i{display:block;height:16px;border-radius:3px;background:var(--c)}
+.freq .b.al i{background:repeating-linear-gradient(135deg,var(--c) 0 4px,#fff 4px 7px);border:1px solid var(--c)}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin-bottom:18px;color:var(--soft)}
+.who div{display:flex;gap:8px}
+.who button{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--ink);font-size:17px}
+.who button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.quad{display:grid;grid-template-columns:7.6em minmax(0,1fr) minmax(0,1fr);gap:12px 16px;align-items:stretch}
+.quad .ch{text-align:center;font-weight:600;font-size:18px;align-self:end}
+.quad .rh{align-self:center;font-weight:600;font-size:18px;line-height:1.25}
+.quad .ch small,.quad .rh small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.q{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.q.x{border:2px solid var(--red);background:#fffafa}
+.q .t{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:8px}
+.q .t span{font-family:var(--mono);font-size:16px;color:var(--soft)}
+.q .t b{font-size:23px;letter-spacing:-.02em;line-height:1.2}
+.q.x .t b{color:var(--red)}
+.q .mob{display:none;font-size:15px;font-weight:600}
+@media(max-width:700px){.q .mob{display:block}}
+.q svg{display:block;width:100%;height:auto}
+.q svg text{font-family:"IBM Plex Mono",monospace}
+.q p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+@media(max-width:700px){.quad{grid-template-columns:minmax(0,1fr)}.quad .ch{display:none}.quad .rh{margin-top:10px}.quad>span{display:none}}
+</style>
+<section class="s" id="alice">
+<p class="eye">11 / Entropía cruzada</p>
+<h2>Bob se casó con una fan de los gatos</h2>
+<p class="lead">Poco antes de mudarse a Australia, Bob se casó con Alice, también imaginaria. Para sorpresa de todos en mi cabeza, <strong>Alice no es de perros: es de gatos.</strong> Los unen su obsesión por los animales y un vocabulario de cuatro palabras.</p>
+<div class="half">
+<div class="card"><h3>Mismas palabras, distinta obsesión</h3><div class="freq" id="aFreq"></div><p class="cap">Barra lisa: Bob, p(x). Barra rayada: Alice, q(x).</p></div>
+<div class="card rt"><h3>¿Quién habla y con qué código?</h3>
+<div class="who"><span id="wL1">Habla</span><div role="group" aria-labelledby="wL1" id="wTalk"></div><span id="wL2">Código de</span><div role="group" aria-labelledby="wL2" id="wCode"></div></div>
+<p class="fml" id="wFml"></p>
+<table class="hcalc"><thead><tr><th>Palabra</th><th class="r" id="wP"></th><th class="r">Código</th><th class="r">Bits</th><th class="r">Prob. × bits</th></tr></thead><tbody id="wBody"></tbody><tfoot><tr><td colspan="3" id="wName"></td><td colspan="2" class="r" id="wTot"></td></tr></tfoot></table>
+<p class="note" id="wMsg" aria-live="polite"></p></div>
+</div>
+<p class="note"><strong>Entropía cruzada:</strong> la longitud media al comunicar lo que dice una persona con el código ideal de otra. Si cada quien usa el suyo, es la entropía de siempre.</p>
+</section>
+
+<section class="s" id="cruzada">
+<p class="eye">12 / La entropía cruzada no es simétrica</p>
+<h2>¿Quién sale más caro con el código del otro?</h2>
+<p class="lead">Le pedí a Alice que usara su propio código. Problema resuelto… hasta que Bob empezó a usar el de ella por accidente. <strong>Y eso sale todavía peor.</strong></p>
+<div class="quad" id="quad" style="margin-top:22px"></div>
+<p class="cap" style="margin-top:12px">Alto: qué tan seguido se dice la palabra. Ancho: bits de su código. Área total: bits por palabra. En cada fila habla la misma persona; en cada columna se usa el mismo código.</p>
+<p class="note"><strong>H<sub>q</sub>(p) ≠ H<sub>p</sub>(q).</strong> Bob no para de decir «perro», y el código de Alice le cobra 3 bits cada vez. A Alice, el de Bob solo le cobra 2 por «gato». Los bits de más por usar el código ajeno son la <strong>divergencia KL</strong>: 0.625 para Bob y 0.5 para Alice. Si los dos hablaran igual, sería cero. Por eso sirve en machine learning para medir qué tan lejos está lo que predice un modelo de lo que pasa en realidad.</p>
+<p class="cap">El subíndice indica de quién es el código: H<sub>q</sub>(p) también se escribe H(p, q).</p>
+</section>
+
+<section class="s" id="referencias">
+<p class="eye">13 / Referencias</p>
+<h2>Referencias</h2>
+<ul class="refs">
+<li><b>Visual Information Theory</b><span>Christopher Olah, colah’s blog, 2015. Fuente principal: la historia de Bob y Alice, los códigos, la entropía y la entropía cruzada.</span><a href="https://colah.github.io/posts/2015-09-Visual-Information/" target="_blank" rel="noopener">colah.github.io/posts/2015-09-Visual-Information</a></li>
+</ul>
+<h3 style="margin-top:34px">Para profundizar</h3>
+<ul class="refs" style="margin-top:0">
+<li><b>A Mathematical Theory of Communication</b><span>Claude E. Shannon, Bell System Technical Journal, 1948. El artículo que dio origen a la teoría de la información.</span></li>
+<li><b>Elements of Information Theory</b><span>Thomas M. Cover y Joy A. Thomas, 2.ª edición, Wiley, 2006. El libro de texto de referencia.</span></li>
+</ul>
+</section>
+
 <div class="pager"><a id="prev" href="#"></a><span class="n" id="pn"></span><a id="next" class="nx" href="#"></a></div>
 </main>
 
@@ -303,9 +398,9 @@ td code{font-weight:600}
 {
 const $=id=>document.getElementById(id);
 const L2=Math.log2;
-const S=['inicio','codigos','variable','regla','como-elegir','prefijos','respuestas','logaritmo','informacion','probabilidad'];
-const NAMES=['Inicio','La historia de Bob','Longitud variable','La regla','Encontrar prefijos','Reto','Respuestas','El logaritmo base 2','De probabilidad a información','Incertidumbre'];
-const TABS=[['01','Inicio',[0]],['02–03','La historia de Bob',[1,2]],['04–05','La regla',[3,4]],['06','Reto',[5]],['07','Respuestas',[6]],['08–10','Probabilidad',[7,8,9]]];
+const S=['inicio','codigos','variable','regla','como-elegir','prefijos','respuestas','longitud-ideal','entropia','probabilidad','alice','cruzada','referencias'];
+const NAMES=['Inicio','La historia de Bob','Longitud variable','La regla','Encontrar prefijos','Reto','Respuestas','La longitud ideal','Calcular la entropía','Incertidumbre','Bob y Alice','Entropía cruzada','Referencias'];
+const TABS=[['01','Inicio',[0]],['02–03','La historia de Bob',[1,2]],['04–05','La regla',[3,4]],['06','Reto',[5]],['07','Respuestas',[6]],['08–10','Probabilidad',[7,8,9]],['11–12','Entropía cruzada',[10,11]]];
 $('tabs').innerHTML=TABS.map(([n,t,ix])=>`<a href="#${S[ix[0]]}" data-ix="${ix.join(',')}"><small>${n}</small>${t}</a>`).join('');
 
 function route(){
@@ -316,19 +411,20 @@ function route(){
   p.style.visibility=i>0?'visible':'hidden';n.style.visibility=i<S.length-1?'visible':'hidden';
   if(i>0){p.href='#'+S[i-1];p.textContent='← '+NAMES[i-1];}
   if(i<S.length-1){n.href='#'+S[i+1];n.textContent=NAMES[i+1]+' →';}
-  $('pn').textContent=String(i+1).padStart(2,'0')+' / 10';
+  $('pn').textContent=String(i+1).padStart(2,'0')+' / '+S.length;
+  const tb=$('tabs'),cur=tb.querySelector('.on');if(cur)tb.scrollLeft=cur.offsetLeft-tb.offsetLeft-20;
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 
 /* datos */
-const BOB=[{n:'perro',e:'🐶',p:1/2,f:'1/2',c:'#b0504a'},{n:'gato',e:'🐱',p:1/4,f:'1/4',c:'#8a6d1a'},{n:'pez',e:'🐟',p:1/8,f:'1/8',c:'#4a8fdc'},{n:'ave',e:'🐦',p:1/8,f:'1/8',c:'#4b4fcf'}];
+const BOB=[{n:'perro',e:'🐶',p:1/2,f:'1/2',c:'#cc0000'},{n:'gato',e:'🐱',p:1/4,f:'1/4',c:'#5f6b76'},{n:'pez',e:'🐟',p:1/8,f:'1/8',c:'#2f78c4'},{n:'ave',e:'🐦',p:1/8,f:'1/8',c:'#4b4fcf'}];
 const FIX=['00','01','10','11'],VAR=['0','10','110','111'];
-const AN=[{n:'perro',e:'🐶',p:.5,c:'#b0504a'},{n:'gato',e:'🐱',p:.125,c:'#8a6d1a'},{n:'pez',e:'🐟',p:.0625,c:'#4a8fdc'},{n:'ave',e:'🐦',p:.0625,c:'#4b4fcf'},{n:'zorro',e:'🦊',p:.0625,c:'#c0703a'},{n:'rana',e:'🐸',p:.0625,c:'#4f9a5a'},{n:'conejo',e:'🐰',p:.0625,c:'#8a6bb0'},{n:'tortuga',e:'🐢',p:.0625,c:'#3f8a7a'}];
+const AN=[{n:'perro',e:'🐶',p:.5,c:'#cc0000'},{n:'gato',e:'🐱',p:.125,c:'#5f6b76'},{n:'pez',e:'🐟',p:.0625,c:'#2f78c4'},{n:'ave',e:'🐦',p:.0625,c:'#4b4fcf'},{n:'zorro',e:'🦊',p:.0625,c:'#9e3667'},{n:'rana',e:'🐸',p:.0625,c:'#3c8446'},{n:'conejo',e:'🐰',p:.0625,c:'#7a5ea8'},{n:'tortuga',e:'🐢',p:.0625,c:'#137e84'}];
 const pct=p=>(p*100)+' %';
 
 /* portada */
-$('heroBits').innerHTML=[['0'],['1','0','0'],['1','0','1','0'],['1','0','1','1']].map((r,k)=>[0,1,2,3].map(j=>`<span style="background:${j<r.length?['#ffffff','#e8c9a0','#f3dfc5','#e6b781'][k]:'transparent'};border-right-color:${j<r.length?'rgba(255,255,255,.35)':'rgba(255,255,255,.25)'}">${r[j]??''}</span>`).join('')).join('');
+$('heroBits').innerHTML=[['0'],['1','0','0'],['1','0','1','0'],['1','0','1','1']].map((r,k)=>[0,1,2,3].map(j=>`<span style="background:${j<r.length?['#ffffff','#f9caca','#fde4e4','#f5b0b0'][k]:'transparent'};border-right-color:${j<r.length?'rgba(255,255,255,.35)':'rgba(255,255,255,.25)'}">${r[j]??''}</span>`).join('')).join('');
 
 /* palabras y gráfica de área */
 function words(el,codes){$(el).innerHTML=BOB.map((w,k)=>`<div class="word" style="--c:${w.c}"><span class="em" aria-hidden="true">${w.e}</span><span>${w.n}</span><span class="ar" aria-hidden="true">→</span><span class="cd">${codes[k]}</span></div>`).join('');}
@@ -400,34 +496,40 @@ $('sols').innerHTML=sol('Con 0 como código más corto',['0'],['100'],['1010','1
 function plot(svg,{xmin,xmax,ymin,ymax,xt,yt,f,x0,xlab,xs}){
   const L=70,R=610,T=20,B=320,X=x=>L+(xs?xs(x):(x-xmin)/(xmax-xmin))*(R-L),Y=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
   let s='';
-  yt.forEach(v=>{s+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#888':'#e4e0db'}"/><text x="${L-12}" y="${Y(v)+5}" text-anchor="end" font-size="15">${v}</text>`;});
-  xt.forEach(v=>{s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${B}" stroke="#e4e0db"/><text x="${X(v)}" y="${B+24}" text-anchor="middle" font-size="15">${v}</text>`;});
+  yt.forEach(v=>{s+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#888':'#e1e1e1'}"/><text x="${L-12}" y="${Y(v)+5}" text-anchor="end" font-size="15">${v}</text>`;});
+  xt.forEach(v=>{s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${B}" stroke="#e1e1e1"/><text x="${X(v)}" y="${B+24}" text-anchor="middle" font-size="15">${v}</text>`;});
   s+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="#888"/>`;
   let d='',first=true;
   for(let k=0;k<=400;k++){const x=xmin+(xmax-xmin)*k/400;const y=f(x);if(!isFinite(y)||y<ymin-0.5||y>ymax+0.5)continue;d+=(first?'M':'L')+X(x).toFixed(1)+' '+Y(Math.max(ymin,Math.min(ymax,y))).toFixed(1);first=false;}
-  s+=`<path d="${d}" fill="none" stroke="#b5473a" stroke-width="3"/>`;
+  s+=`<path d="${d}" fill="none" stroke="#cc0000" stroke-width="3"/>`;
   const y0=f(x0);
-  s+=`<line x1="${L}" x2="${X(x0)}" y1="${Y(y0)}" y2="${Y(y0)}" stroke="#888" stroke-dasharray="5 4"/><line x1="${X(x0)}" x2="${X(x0)}" y1="${Y(y0)}" y2="${Y(Math.max(0,ymin))}" stroke="#888" stroke-dasharray="5 4"/><circle cx="${X(x0)}" cy="${Y(y0)}" r="7" fill="#b5473a"/>`;
+  s+=`<line x1="${L}" x2="${X(x0)}" y1="${Y(y0)}" y2="${Y(y0)}" stroke="#888" stroke-dasharray="5 4"/><line x1="${X(x0)}" x2="${X(x0)}" y1="${Y(y0)}" y2="${Y(Math.max(0,ymin))}" stroke="#888" stroke-dasharray="5 4"/><circle cx="${X(x0)}" cy="${Y(y0)}" r="7" fill="#cc0000"/>`;
   s+=`<text x="${(L+R)/2}" y="${B+52}" text-anchor="middle" font-size="16">${xlab}</text>`;
   svg.innerHTML=s;
 }
 const fr=x=>({0.0625:'1/16',0.125:'1/8',0.25:'1/4',0.5:'1/2'})[x]||String(x);
-let lx=8,ip=.5;
-function logDraw(){
-  plot($('gLog'),{xmin:0.001,xmax:8,ymin:-3,ymax:3,xt:[0,1,2,4,8],yt:[-3,-2,-1,0,1,2,3],f:L2,x0:lx,xlab:'Valor de x'});
-  $('logRes').innerHTML=`log<sub>2</sub>(${fr(lx)}) = ${L2(lx)}`;
-  $('logVals').innerHTML=[.125,.25,.5,1,2,4,8].map(v=>`<button type="button" class="${v===lx?'on':''}" data-v="${v}" aria-pressed="${v===lx}">${fr(v)}</button>`).join('');
+let ip=.5,opt=2;
+function lenDraw(){
+  plot($('gLen'),{xmin:.0625,xmax:1,ymin:0,ymax:4,xt:[0,.25,.5,.75,1],yt:[0,1,2,3,4],f:p=>-L2(p),x0:ip,xlab:'Probabilidad p(x)',xs:x=>x});
+  const v=Math.abs(L2(ip));
+  $('lenRes').innerHTML=`log<sub>2</sub>(${1/ip}) = ${v} bit${v===1?'':'s'}`;
+  $('lenVals').innerHTML=[.0625,.125,.25,.5,1].map(p=>`<button type="button" class="${p===ip?'on':''}" data-v="${p}" aria-pressed="${p===ip}">${fr(p)}</button>`).join('');
+  $('lenMsg').textContent=ip===1?'Si algo es seguro, no hace falta mandar nada: 0 bits.':`Si p(x) = ${fr(ip)}, le toca ${fr(ip)} del espacio de códigos: un código de ${v} bit${v===1?'':'s'}. Esa es también la información que aporta.`;
 }
-$('logVals').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lx=+b.dataset.v;logDraw();}});
-function infDraw(){
-  plot($('gInf'),{xmin:0.03,xmax:1,ymin:0,ymax:4,xt:[0,.25,.5,.75,1],yt:[0,1,2,3,4],f:p=>-L2(p),x0:ip,xlab:'Probabilidad p',xs:x=>x});
-  const v=-L2(ip);$('infRes').innerHTML=`−log<sub>2</sub>(${fr(ip)}) = ${v===0?0:v} bit${v===1?'':'s'}`;
-  $('infVals').innerHTML=[.0625,.125,.25,.5,1].map(v=>`<button type="button" class="${v===ip?'on':''}" data-v="${v}" aria-pressed="${v===ip}">${fr(v)}</button>`).join('');
+$('lenVals').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ip=+b.dataset.v;lenDraw();}});
+$('hBob').innerHTML=BOB.map(w=>`<tr style="--c:${w.c}"><td><span class="dot"></span>${w.n}</td><td class="r">${w.f}</td><td class="r">${-L2(w.p)}</td><td class="r">${-w.p*L2(w.p)}</td></tr>`).join('');
+$('hBobT').textContent=BOB.reduce((s,w)=>s-w.p*L2(w.p),0)+' bits';
+function optDraw(){
+  const h=L2(opt);
+  $('optVals').innerHTML=[1,2,4,8,16,32,64].map(n=>`<button type="button" class="${n===opt?'on':''}" data-v="${n}" aria-pressed="${n===opt}">${n}</button>`).join('');
+  $('optDots').innerHTML=Array.from({length:64},(_,k)=>`<i${k<opt?' class="on"':''}></i>`).join('');
+  $('optRes').textContent=`${h} bit${h===1?'':'s'}`;
+  $('optMsg').textContent=opt===1?'Ya sé qué va a pasar: no hace falta mandar ningún mensaje.':opt===2?'Dos opciones al 50 %: basta un bit para saber cuál ocurrió.':`Con ${opt} opciones igual de probables hacen falta ${h} bits para saber cuál ocurrió.`;
 }
-$('infVals').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ip=+b.dataset.v;infDraw();}});
+$('optVals').addEventListener('click',e=>{const b=e.target.closest('button');if(b){opt=+b.dataset.v;optDraw();}});
 
 /* entropía editable */
-const EC=['#b8501f','#d9925c','#e8d8bd','#a33a2c','#7a2e2a','#c96f3f','#e3b47c','#5c2520'];
+const EC=['#ec0000','#8a0000','#f7c5c5','#6f7779','#5a0a0a','#d94a4a','#eba3a3','#333333'];
 let ev=[12.78,17.66,47.77,21.79];
 function eDraw(full){
   const tot=ev.reduce((a,b)=>a+(b>0?b:0),0)||1,P=ev.map(v=>(v>0?v:0)/tot);
@@ -439,11 +541,11 @@ function eDraw(full){
   $('eSum').textContent=Math.abs(sum-100)<0.05?'':`Los porcentajes suman ${sum.toFixed(2)} %; se reparten de nuevo para que sumen 100 %.`;
   const mb=Math.max(3,Math.ceil(Math.max(...P.filter(p=>p>0).map(p=>-L2(p))))),ymax=Math.min(mb,8);
   const Lx=60,R=620,T=30,B=310,X=x=>Lx+x*(R-Lx),Y=y=>B-y/ymax*(B-T);
-  let s=`<rect x="${Lx}" y="${T}" width="${R-Lx}" height="${B-T}" fill="#f3f0ec"/><text x="${Lx}" y="18" font-size="15">Información (bits)</text>`;
+  let s=`<rect x="${Lx}" y="${T}" width="${R-Lx}" height="${B-T}" fill="#f3f3f3"/><text x="${Lx}" y="18" font-size="15">Información (bits)</text>`;
   for(let v=0;v<=ymax;v++)s+=`<text x="${Lx-10}" y="${Y(v)+5}" text-anchor="end" font-size="14">${v}</text>`;
   [0,.25,.5,.75,1].forEach(v=>{s+=`<text x="${X(v)}" y="${B+22}" text-anchor="middle" font-size="14" font-family="IBM Plex Mono,monospace">${v}</text>`;});
   s+=`<text x="${(Lx+R)/2}" y="${B+50}" text-anchor="middle" font-size="16">Probabilidad acumulada</text>`;
-  let c=0;P.forEach((p,k)=>{if(p<=0)return;const h=Math.min(-L2(p),ymax);s+=`<rect x="${X(c)}" y="${Y(h)}" width="${Math.max(X(c+p)-X(c),0.5)}" height="${B-Y(h)}" fill="${EC[k]}"><title>Evento ${k+1}: p = ${p.toFixed(4)}, ${(-L2(p)).toFixed(3)} bits</title></rect>`;if(X(c+p)-X(c)>28)s+=`<text x="${(X(c)+X(c+p))/2}" y="${(Y(h)+B)/2+5}" text-anchor="middle" font-size="15" font-weight="600" style="fill:${k===2||k===6?'#55535c':'#fff'}">E${k+1}</text>`;c+=p;});
+  let c=0;P.forEach((p,k)=>{if(p<=0)return;const h=Math.min(-L2(p),ymax);s+=`<rect x="${X(c)}" y="${Y(h)}" width="${Math.max(X(c+p)-X(c),0.5)}" height="${B-Y(h)}" fill="${EC[k]}"><title>Evento ${k+1}: p = ${p.toFixed(4)}, ${(-L2(p)).toFixed(3)} bits</title></rect>`;if(X(c+p)-X(c)>28)s+=`<text x="${(X(c)+X(c+p))/2}" y="${(Y(h)+B)/2+5}" text-anchor="middle" font-size="15" font-weight="600" style="fill:${k===2||k===6?'#4a4a4a':'#fff'}">E${k+1}</text>`;c+=p;});
   $('gEnt').innerHTML=s;
   hot?.snapshot?.(()=>({codes:st.codes,rows:st.rows,ev}));
 }
@@ -455,7 +557,41 @@ $('eU').onclick=()=>{ev=ev.map(()=>r2(100/ev.length));eDraw(true);};
 $('e90').onclick=()=>{ev=ev.map((_,k)=>k===0?90:r2(10/(ev.length-1)));eDraw(true);};
 $('eR').onclick=()=>{const w=ev.map(()=>Math.random()+0.05),t=w.reduce((a,b)=>a+b,0);ev=w.map(x=>r2(x/t*100));eDraw(true);};
 
-function start(d){d=d||{};if(d.codes)st.codes=d.codes;if(d.rows)st.rows=d.rows;if(Array.isArray(d.ev))ev=d.ev;rDraw();logDraw();infDraw();eDraw(true);route();}
+/* entropía cruzada: p = Bob, q = Alice */
+const Q=[1/8,1/2,1/4,1/8],QF=['1/8','1/2','1/4','1/8'],QC=['110','0','10','111'];
+$('aFreq').innerHTML=BOB.map((w,k)=>`<div class="f" style="--c:${w.c}"><span><span aria-hidden="true">${w.e}</span> ${w.n}</span><div class="bars"><div class="b"><i style="width:${w.p*130}%"></i>Bob ${w.f}</div><div class="b al"><i style="width:${Q[k]*130}%"></i>Alice ${QF[k]}</div></div></div>`).join('');
+const PB=BOB.map(w=>w.p),avgL=(d,c)=>d.reduce((s,v,k)=>s+v*c[k].length,0);
+const QUAD=[
+  {d:PB,c:VAR,f:'H(p)',t:'Bob habla, código de Bob'},{d:PB,c:QC,f:'H<sub>q</sub>(p)',t:'Bob habla, código de Alice',x:1},
+  {d:Q,c:VAR,f:'H<sub>p</sub>(q)',t:'Alice habla, código de Bob',x:1},{d:Q,c:QC,f:'H(q)',t:'Alice habla, código de Alice'}];
+let talk=1,cod=0;
+const WHO=['🐶 Bob','🐱 Alice'];
+const WM=[['Bob con su propio código, el que tiene corto a «perro». Es lo mínimo que puede gastar.','Bob usó por accidente el código de Alice, donde «perro» mide 3 bits. ¡Y él no para de decir «perro»!'],['Al principio, Alice me escribía con el código de Bob, que está hecho para hablar de perros. ¡Y yo pago $5 por bit!','Alice con su propio código, el que tiene corto a «gato». Es lo mínimo que puede gastar.']];
+function whoDraw(){
+  const btn=on=>WHO.map((n,k)=>`<button type="button" class="${k===on?'on':''}" data-k="${k}" aria-pressed="${k===on}">${n}</button>`).join('');
+  $('wTalk').innerHTML=btn(talk);$('wCode').innerHTML=btn(cod);
+  const d=[PB,Q][talk],df=[BOB.map(w=>w.f),QF][talk],c=[VAR,QC][cod],a='pq'[talk],b='pq'[cod],tot=avgL(d,c),own=avgL(d,[VAR,QC][talk]);
+  $('wP').textContent=a+'(x)';
+  $('wFml').innerHTML=`H${talk===cod?'':`<sub>${b}</sub>`}(${a}) = Σ ${a}(x) log₂(1 / ${b}(x))`;
+  $('wBody').innerHTML=BOB.map((w,k)=>`<tr><td><span aria-hidden="true">${w.e}</span> ${w.n}</td><td class="r">${df[k]}</td><td class="r">${c[k]}</td><td class="r">${c[k].length}</td><td class="r">${d[k]*c[k].length}</td></tr>`).join('');
+  $('wName').textContent=talk===cod?'Entropía':'Entropía cruzada';$('wTot').textContent=tot+' bits';
+  $('wMsg').textContent=WM[talk][cod]+(tot>own?` Son ${tot-own} bits de más por palabra.`:'');
+}
+$('wTalk').addEventListener('click',e=>{const b=e.target.closest('button');if(b){talk=+b.dataset.k;whoDraw();}});
+$('wCode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cod=+b.dataset.k;whoDraw();}});
+function quadDraw(){
+  const cell=o=>{
+    const W=300,H=132,U=W/3;let y=0,s='';
+    o.d.forEach((v,k)=>{const h=v*H,w=o.c[k].length*U;
+      s+=`<rect x="0" y="${y}" width="${w}" height="${h}" fill="${BOB[k].c}" stroke="#fff"><title>${BOB[k].n}: ${v} × ${o.c[k].length} bits</title></rect>`;
+      s+=`<text x="8" y="${y+h/2+4.5}" font-size="12" font-weight="600" fill="#fff">${BOB[k].n} ${o.c[k]}</text>`;y+=h;});
+    for(let v=0;v<=3;v++)s+=`<text x="${v*U}" y="${H+16}" font-size="11" fill="#666666" text-anchor="${v===0?'start':v===3?'end':'middle'}">${v}</text>`;
+    const tot=avgL(o.d,o.c),own=avgL(o.d,o.d===PB?VAR:QC);
+    return `<div class="q${o.x?' x':''}"><small class="mob">${o.t}</small><div class="t"><span>${o.f}</span><b>${tot} bits</b></div><svg viewBox="0 0 ${W} ${H+20}" role="img" aria-label="${o.t}: ${tot} bits por palabra">${s}</svg><p>${o.x?`+${tot-own} bits de más`:'Su propio código: lo mínimo posible'}</p></div>`;};
+  $('quad').innerHTML=`<span></span><div class="ch">Código de Bob<small>corto para «perro»</small></div><div class="ch">Código de Alice<small>corto para «gato»</small></div><div class="rh">🐶 Habla Bob<small>distribución p</small></div>${cell(QUAD[0])}${cell(QUAD[1])}<div class="rh">🐱 Habla Alice<small>distribución q</small></div>${cell(QUAD[2])}${cell(QUAD[3])}`;
+}
+
+function start(d){d=d||{};if(d.codes)st.codes=d.codes;if(d.rows)st.rows=d.rows;if(Array.isArray(d.ev))ev=d.ev;rDraw();lenDraw();optDraw();quadDraw();whoDraw();eDraw(true);route();}
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
