@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El corredor que aprende</title>
+<meta name="claude:search" content="Minijuego original de corredor infinito en tres carriles que enseña la loss de entropía cruzada. Un pequeño robot intenta pasar por la puerta abierta; un modelo predice el carril con probabilidades y la loss se grafica en vivo hasta llegar al piso de la entropía. Se puede dejar que juegue el modelo o jugar uno mismo con flechas o tocando la pantalla.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2423;--ink:#eef4f2;--soft:#9fc4bd;--y:#ffd84a;--c:#ff6f59;--b:#5aa2ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Manrope,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap}
+body.embed header h1{font-size:15px}
+button{font:700 14px Manrope,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #2f5a56;background:#113634;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button[aria-pressed=true]{background:var(--y);color:#101418;border-color:var(--y)}
+#stage{position:relative;flex:1 1 auto;min-height:180px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:10px 12px 12px;border-top:1px solid #1d4441}
+body.side #hud{grid-template-columns:minmax(0,1fr)}
+@media(max-width:560px){#hud{grid-template-columns:minmax(0,1fr)}}
+.lbl{font-size:13px;color:var(--soft);margin:0 0 4px}
+.pr{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;margin-bottom:3px}
+.pr i{display:block;height:14px;border-radius:4px;background:var(--b)}
+.pr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.kp{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.kp div{font-size:13px;color:var(--soft)}
+.kp b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.kp .hot b{color:var(--y)}
+#ch{width:100%;height:110px;display:block}
+.small{font-size:13px;color:var(--soft);margin:4px 0 0}
+</style>
+<header>
+<h1>El corredor que aprende</h1>
+<button type="button" id="bMode" aria-pressed="false">Juego yo</button>
+<button type="button" id="bPause">Pausa</button>
+<button type="button" id="bReset">Reiniciar modelo</button>
+</header>
+<div id="stage"><canvas id="cv" aria-label="Juego: un robot corre por tres carriles y debe pasar por la puerta abierta"></canvas></div>
+<section id="hud">
+<div>
+<p class="lbl" id="who">El modelo cree que la próxima puerta abierta está en:</p>
+<div id="probs"></div>
+<div class="kp">
+<div class="hot"><b id="kLast">–</b>loss de esta puerta</div>
+<div><b id="kAvg">–</b>loss promedio (últimas 30)</div>
+<div><b id="kHit">–</b>aciertos</div>
+</div>
+</div>
+<div>
+<p class="lbl">Loss promedio en nats (azul) · al azar = ln 3 (gris) · piso = entropía del patrón (amarillo)</p>
+<svg id="ch" viewBox="0 0 400 110" preserveAspectRatio="none" role="img" aria-label="Gráfica de la loss promedio"></svg>
+<p class="small" id="expl"></p>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+if(qs.get('embed'))document.body.classList.add('embed');
+if(qs.get('side'))document.body.classList.add('side');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* patrón: la puerta abierta avanza un carril a la derecha con prob. 0.7; si no, cae en un carril al azar */
+const STAY=0.7;
+const trans=prev=>[0,1,2].map(l=>(l===(prev+1)%3?STAY:0)+(1-STAY)/3);
+const floorH=(()=>{const p=trans(0);return -p.reduce((s,x)=>s+x*Math.log(x),0)})();
+const LN3=Math.log(3);
+$('expl').textContent=`La puerta abierta suele moverse un carril a la derecha (${Math.round((STAY+(1-STAY)/3)*100)}% de las veces). Aun sabiendo el patrón, queda azar: por eso el piso es ${floorH.toFixed(2)} nats y no cero.`;
+const sample=prev=>{const p=trans(prev);let r=Math.random(),l=0;while(l<2&&(r-=p[l])>0)l++;return l};
+
+let counts,losses,avgs,hits,total,prevRes,human=false,paused=reduce,flash=0;
+function resetModel(){counts=[0,1,2].map(()=>[1,1,1]);losses=[];avgs=[];hits=0;total=0;hud(null);if(typeof chart==='function')chart();}
+const model=prev=>{const c=counts[prev];const s=c[0]+c[1]+c[2];return c.map(x=>x/s)};
+
+/* puertas */
+const TRAVEL=1.9,GAP=0.95;
+let gates=[],spawnT=0,lastOpen=0,runLane=1,runX=1,t=0;prevRes=0;
+resetModel();
+
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1;
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;}
+const ro=new ResizeObserver(size);ro.observe(cv);size();
+
+function proj(z){const f=(1/(1+4*z)-0.2)/0.8;const hor=H*0.38,bot=H*0.98;return{y:hor+(bot-hor)*f,s:f,lw:(W*0.07+W*0.26*f)}}
+function laneX(l,p){return W/2+(l-1)*p.lw}
+
+function step(dt){
+  t+=dt;spawnT-=dt;
+  if(spawnT<=0){spawnT=GAP;const o=sample(lastOpen);lastOpen=o;gates.push({z:1,open:o,done:false});}
+  gates.forEach(g=>g.z-=dt/TRAVEL);
+  const next=gates.find(g=>!g.done);
+  const q=model(prevRes);
+  if(!human&&next){runLane=q.indexOf(Math.max(...q));}
+  runX+=(runLane-runX)*Math.min(1,dt*10);
+  for(const g of gates){
+    if(!g.done&&g.z<=0.02){
+      g.done=true;
+      const qq=human?[0,1,2].map(l=>l===runLane?0.8:0.1):model(prevRes);
+      const L=-Math.log(qq[g.open]);
+      losses.push(L);if(losses.length>2000)losses.shift();
+      const last=losses.slice(-30);avgs.push(last.reduce((a,b)=>a+b,0)/last.length);if(avgs.length>200)avgs.shift();
+      total++;if(runLane===g.open)hits++;else flash=0.35;
+      counts[prevRes][g.open]++;
+      prevRes=g.open;
+      hud(L);chart();
+    }
+  }
+  gates=gates.filter(g=>g.z>-0.15);
+  flash=Math.max(0,flash-dt);
+}
+
+function hud(L){
+  const q=human?[0,1,2].map(l=>l===runLane?0.8:0.1):model(prevRes);
+  $('who').textContent=human?'Tu apuesta (80% al carril donde estás):':'El modelo cree que la próxima puerta abierta está en:';
+  $('probs').innerHTML=['Izquierda','Centro','Derecha'].map((n,k)=>`<div class="pr"><span>${n}</span><i style="width:${(q[k]*100).toFixed(1)}%"></i><span>${Math.round(q[k]*100)}%</span></div>`).join('');
+  if(L!=null)$('kLast').textContent=L.toFixed(2);
+  $('kAvg').textContent=avgs.length?avgs[avgs.length-1].toFixed(2):'–';
+  $('kHit').textContent=total?Math.round(hits/total*100)+'%':'–';
+}
+function chart(){
+  const mx=1.6,Y=v=>110-Math.min(v,mx)/mx*104;
+  let s=`<line x1="0" x2="400" y1="${Y(LN3)}" y2="${Y(LN3)}" stroke="#8d99a6" stroke-dasharray="5 4" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  s+=`<line x1="0" x2="400" y1="${Y(floorH)}" y2="${Y(floorH)}" stroke="#ffd84a" stroke-dasharray="5 4" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  if(avgs.length>1){const n=avgs.length;s+=`<polyline fill="none" stroke="#5aa2ff" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${avgs.map((v,k)=>(k/(Math.max(n,60)-1)*400).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;}
+  $('ch').innerHTML=s;
+}
+chart();
+
+function draw(){
+  if(!W||!H)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const hor=H*0.38;
+  let g=ctx.createLinearGradient(0,0,0,hor);g.addColorStop(0,'#16324a');g.addColorStop(1,'#ff9a5c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,hor+1);
+  ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(W*0.72,hor-H*0.02,Math.min(W,H)*0.09,Math.PI,0);ctx.fill();
+  const mesa=(c,base,amp,seed)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,hor);for(let x=0;x<=W;x+=W/12){const k=Math.sin(x/W*7+seed)*0.5+Math.sin(x/W*13+seed*2)*0.5;ctx.lineTo(x,hor-base-amp*(k>0.2?1:0.35));}ctx.lineTo(W,hor);ctx.fill();};
+  mesa('#c96a4e',H*0.05,H*0.07,1);mesa('#8e4636',H*0.02,H*0.05,4);
+  ctx.fillStyle='#0f3b3a';ctx.fillRect(0,hor,W,H-hor);
+  const top=proj(1),bot=proj(0);
+  ctx.fillStyle='#e8d3a8';ctx.beginPath();
+  ctx.moveTo(W/2-top.lw*1.5,top.y);ctx.lineTo(W/2+top.lw*1.5,top.y);ctx.lineTo(W/2+bot.lw*1.5,H);ctx.lineTo(W/2-bot.lw*1.5,H);ctx.fill();
+  ctx.strokeStyle='rgba(16,20,24,.35)';ctx.lineWidth=2;
+  for(let k=0;k<14;k++){const z1=((k/14)-(t*0.5)%(1/14)+1)%1,z2=z1+0.025;const a=proj(z1),b=proj(Math.min(z2,1));for(const side of [-0.5,0.5]){ctx.beginPath();ctx.moveTo(W/2+side*a.lw,a.y);ctx.lineTo(W/2+side*b.lw,b.y);ctx.stroke();}}
+  const sorted=gates.slice().sort((a,b)=>b.z-a.z);
+  for(const gt of sorted){
+    if(gt.z<-0.1)continue;const p=proj(Math.max(gt.z,0));const bw=p.lw*0.82,bh=p.lw*0.5;
+    for(let l=0;l<3;l++){
+      const x=laneX(l,p);
+      if(l===gt.open){ctx.strokeStyle='#ffd84a';ctx.lineWidth=Math.max(2,p.s*5);ctx.beginPath();ctx.moveTo(x-bw/2,p.y);ctx.lineTo(x-bw/2,p.y-bh*1.6);ctx.lineTo(x+bw/2,p.y-bh*1.6);ctx.lineTo(x+bw/2,p.y);ctx.stroke();}
+      else{
+        ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-bw/2+bw*0.08,p.y-bh*0.1,bw,bh*0.2);
+        ctx.fillStyle='#ff6f59';ctx.fillRect(x-bw/2,p.y-bh,bw,bh);
+        ctx.fillStyle='#c94a38';ctx.fillRect(x-bw/2,p.y-bh*0.25,bw,bh*0.25);
+        ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x-bw/2,p.y-bh,bw,Math.max(1,bh*0.08));
+      }
+    }
+  }
+  const p=proj(0.02),x=W/2+(runX-1)*p.lw,r=p.lw*0.2,bob=Math.sin(t*14)*r*0.12,y=H*0.9+bob;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,H*0.97,r*1.1,r*0.25,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#101418';ctx.lineWidth=r*0.22;ctx.lineCap='round';
+  const leg=Math.sin(t*14)*r*0.35;
+  ctx.beginPath();ctx.moveTo(x-r*0.35,y);ctx.lineTo(x-r*0.35+leg,y+r*0.75);ctx.moveTo(x+r*0.35,y);ctx.lineTo(x+r*0.35-leg,y+r*0.75);ctx.stroke();
+  ctx.fillStyle=flash>0?'#ff6f59':'#5aa2ff';ctx.beginPath();ctx.roundRect(x-r*0.8,y-r*1.5,r*1.6,r*1.6,r*0.35);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x-r*0.7,y-r*1.42,r*0.25,r*1.3);
+  ctx.fillStyle='#eef4f2';ctx.beginPath();ctx.roundRect(x-r*0.62,y-r*2.45,r*1.24,r*0.95,r*0.3);ctx.fill();
+  ctx.fillStyle='#101418';ctx.fillRect(x-r*0.42,y-r*2.1,r*0.84,r*0.28);
+  ctx.fillStyle='#ffd84a';ctx.fillRect(x-r*0.3+Math.sin(t*3)*r*0.12,y-r*2.06,r*0.22,r*0.2);
+  ctx.strokeStyle='#eef4f2';ctx.lineWidth=r*0.1;ctx.beginPath();ctx.moveTo(x,y-r*2.45);ctx.lineTo(x,y-r*2.85);ctx.stroke();
+  ctx.fillStyle='#ff6f59';ctx.beginPath();ctx.arc(x,y-r*2.9,r*0.13,0,Math.PI*2);ctx.fill();
+  if(paused){ctx.fillStyle='rgba(11,36,35,.6)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#eef4f2';ctx.font=`700 ${Math.max(16,Math.min(W,H)*0.06)}px Manrope, sans-serif`;ctx.textAlign='center';ctx.fillText('En pausa · toca o presiona espacio',W/2,H/2);}
+}
+
+let lt=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-lt)/1000);lt=now;if(!paused)step(dt);draw();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+
+function setPause(v){paused=v;$('bPause').textContent=paused?'Seguir':'Pausa';}
+setPause(paused);
+$('bPause').onclick=()=>setPause(!paused);
+$('bReset').onclick=()=>{resetModel();gates=[];spawnT=0.3;};
+$('bMode').onclick=()=>{human=!human;$('bMode').setAttribute('aria-pressed',human);$('bReset').disabled=false;hud(null);};
+const move=d=>{if(!human){human=true;$('bMode').setAttribute('aria-pressed',true);}runLane=Math.max(0,Math.min(2,runLane+d));hud(null);};
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();move(-1);}
+  else if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();move(1);}
+  else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();setPause(!paused);}
+});
+cv.addEventListener('pointerdown',e=>{if(paused){setPause(false);return;}const r=cv.getBoundingClientRect();move(e.clientX-r.left<r.width/2?-1:1);});
+}
+</script>
+</body>
+</html>

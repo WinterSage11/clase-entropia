@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase de entropía y loss</title>
+<meta name="claude:search" content="Página de una clase interna en español sobre teoría de la información para ingenieros de IA: bits, nats, entropía, entropía cruzada, KL y loss. Tiene agenda por expositor, glosario, enlaces al deck, a un minijuego de corredor que enseña la loss y a una guía visual de entropía. Es una landing page de curso o taller.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#5b6672,#a3adb8);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f2f4f6,#1a2027);--y:#ffd84a;--teal:#0f5d5a;--coral:#ff6f59;--blue:#3d7bd9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.w{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.06;font-weight:800;margin:0 0 .5em}
+h2{font-size:clamp(26px,3.4vw,38px)}
+p{max-width:66ch;margin:0 0 1em}
+a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--teal);color:#fff;padding-top:clamp(36px,6vw,80px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,5.6vw,58px)}
+.hero p{color:#d7eeea;font-size:18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;font-weight:800;text-decoration:none;background:var(--y);color:#101418}
+.cta a.alt{background:transparent;color:#fff;border:2px solid #7fbcb3}
+.cta a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.frame{border-radius:16px;overflow:hidden;background:#0b2423;box-shadow:0 20px 50px rgba(0,0,0,.35);aspect-ratio:4/3.4}
+.frame iframe{width:100%;height:100%;border:0;display:block}
+.by{font-size:15px;color:#bfe3dd;margin-top:14px}
+</style>
+<header class="band hero"><div class="w">
+<div>
+<h1>Entropía, bits y loss, explicados para humanos</h1>
+<p>Una clase de 50 minutos para el equipo de IA. Empezamos con preguntas de sí o no y terminamos leyendo la loss de cualquier entrenamiento sin adivinar.</p>
+<div class="cta"><a href="deck.html">Ver el deck</a><a class="alt" href="laboratorio.html">Laboratorio</a><a class="alt" href="juego.html">Jugar la demo</a><a class="alt" href="guia.html">Guía visual</a></div>
+<p class="by">Presentan Francisco Lozano y Gibrán Morales.</p>
+</div>
+<div class="frame"><iframe src="juego.html?embed=1" title="Demo: el corredor que aprende" loading="lazy"></iframe></div>
+</div></header>
+
+<style>
+.agenda{display:grid;gap:10px;margin-top:8px}
+.ag{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:620px){.ag{grid-template-columns:minmax(0,1fr);gap:4px}}
+.ag b{display:block}.ag small{color:var(--soft);font-size:14px}
+.ag .tr{display:flex;height:36px}
+.ag .bx{border-radius:6px;display:flex;align-items:center;padding:0 10px;font-weight:700;font-size:14px;white-space:nowrap;color:#101418}
+.F{background:var(--y)}.G{background:#8fd0e8}.FG{background:linear-gradient(90deg,var(--y) 50%,#8fd0e8 50%)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:10px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style>
+<section class="band"><div class="w">
+<h2>La hora, minuto a minuto</h2>
+<div class="agenda" id="agenda"></div>
+<div class="key"><span style="--c:var(--y)">Francisco</span><span style="--c:#8fd0e8">Gibrán</span></div>
+</div></section>
+
+<style>
+#gl{background:var(--panel)}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 36px}
+.gl div{border-top:2px solid var(--ink);padding-top:10px}
+.gl b{display:block;font-size:19px;margin-bottom:2px}
+.gl p{margin:0;color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:36px}
+.nums div{padding:18px;border-radius:12px;background:var(--bg)}
+.nums b{display:block;font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.nums .hot{background:var(--y);color:#101418}
+</style>
+<section id="gl" class="band"><div class="w">
+<h2>Diez términos, una línea cada uno</h2>
+<div class="gl" id="terms"></div>
+<div class="nums">
+<div class="hot"><b>0.693</b>1 bit escrito en nats (ln 2). Binario al azar.</div>
+<div><b>2.30</b>Loss inicial con 10 clases (ln 10).</div>
+<div><b>10.8</b>Loss inicial de un LLM con 50 mil tokens.</div>
+<div><b>e<sup>loss</sup></b>Perplejidad: entre cuántas opciones dudas.</div>
+</div>
+</div></section>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.res a{display:block;text-decoration:none;padding:18px 0;border-top:1px solid var(--line)}
+.res a b{display:block;font-size:19px;text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+.res a span{color:var(--soft)}
+footer{padding:24px max(5vw,16px);border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+</style>
+<section class="band"><div class="w">
+<h2>Para seguir aprendiendo</h2>
+<div class="res">
+<a href="https://youtube.com/playlist?list=PLQjjvQ4fxJo8"><b>Compression is Intelligence</b><span>Playlist de 3Blue1Brown sobre teoría de la información y aprendizaje automático.</span></a>
+<a href="https://colah.github.io/posts/2015-09-Visual-Information/"><b>Visual Information Theory</b><span>Christopher Olah, en inglés. Diagramas clásicos sobre entropía y códigos.</span></a>
+<a href="guia.html"><b>Guía visual de entropía</b><span>Nuestra guía en español con un explorador interactivo de códigos.</span></a>
+</div>
+</div></section>
+<footer>Hecho por Francisco Lozano y Gibrán Morales para el equipo. El minijuego y los diagramas son originales.</footer>
+
+<script>
+{
+const ag=[['Bienvenida y la promesa','FG',3,'Qué vamos a poder leer al final'],['Sorpresa, bits y nats','F',10,'Preguntas de sí o no, log₂ y ln'],['Entropía','F',10,'Sorpresa promedio y compresión'],['Entropía cruzada y KL','G',12,'Cuando el modelo cree otra cosa'],['La loss en la vida real','G',10,'Logits, números clave, perplejidad'],['Demo y preguntas','FG',8,'El corredor que aprende']];
+const tot=ag.reduce((s,a)=>s+a[2],0);
+document.getElementById('agenda').innerHTML=ag.map(([n,w,m,d])=>`<div class="ag"><div><b>${n}</b><small>${d}</small></div><div class="tr"><div class="bx ${w}" style="width:${Math.max(m/12*100,14)}%">${m} min</div></div></div>`).join('')+`<p style="margin-top:6px;color:var(--soft)">Total: ${tot} minutos, más margen para preguntas.</p>`;
+const tm=[['Sorpresa','log(1/p). Entre menos probable, más información.'],['Bit','Una pregunta de sí o no. Se mide con log₂.'],['Nat','La misma medida con ln. 1 bit ≈ 0.693 nats.'],['Entropía','La sorpresa promedio. Lo mínimo a lo que puedes comprimir.'],['Entropía cruzada','La sorpresa promedio cuando usas las creencias de tu modelo.'],['KL','Entropía cruzada menos entropía: los bits desperdiciados.'],['Loss','En clasificación: −ln de la probabilidad de la respuesta correcta.'],['Softmax','Convierte logits en probabilidades que suman 1.'],['Perplejidad','e elevado a la loss: entre cuántas opciones duda el modelo.'],['Prueba de cordura','Al empezar, loss ≈ ln(número de clases).']];
+document.getElementById('terms').innerHTML=tm.map(([a,b])=>`<div><b>${a}</b><p>${b}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

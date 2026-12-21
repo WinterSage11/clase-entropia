@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría de la información</title>
+<meta name="claude:search" content="Laboratorio interactivo en español de teoría de la información en 10 pantallas: el diccionario de Bob con códigos de longitud fija y variable, la regla de los prefijos, una tabla para encontrar prefijos, el reto de asignar códigos a ocho palabras, sus respuestas, el logaritmo base 2, la información de un evento y un editor de distribuciones que calcula la entropía. Es una presentación web o lección interactiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfaf8;--ink:#2b2a35;--soft:#6c6a72;--line:#e7e2dc;--panel:#ffffff;--cream:#f4ece4;--red:#b5473a;--org:#d9661f;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip;border-top:4px solid var(--red)}
+h1,h2,h3{font-weight:700;margin:0;letter-spacing:-.045em;line-height:1.02}
+h2{font-size:clamp(36px,5.4vw,66px);margin:6px 0 12px}
+h3{font-size:24px;letter-spacing:-.03em;margin-bottom:12px}
+p{margin:0 0 1em}
+code,.m{font-family:var(--mono)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px);display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;line-height:1.15;font-size:17px;flex:none;color:var(--ink);text-decoration:none}
+.brand b{display:block;font-weight:600}
+.brand span{color:var(--soft)}
+.logo{width:30px;height:24px;display:grid;gap:3px}
+.logo i{display:block;height:4px;background:var(--red);border-radius:1px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav.tabs a{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:18px;min-height:44px}
+nav.tabs a small{font-family:var(--mono);font-size:13px;color:var(--soft)}
+nav.tabs a.on{background:var(--cream);color:var(--red)}
+nav.tabs a.on small{color:var(--red)}
+@media(max-width:900px){.top{flex-wrap:wrap}nav.tabs{margin-left:0;width:100%}}
+main{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+section.s{display:none;padding:34px 0 10px}
+section.s.on{display:block}
+.eye{font-family:var(--mono);font-size:14px;letter-spacing:.12em;color:var(--soft);text-transform:uppercase;display:flex;align-items:center;gap:14px}
+.eye::before{content:"";width:22px;height:2px;background:var(--red)}
+.lead{color:var(--soft);font-size:19px;max-width:62ch}
+.lead strong{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:26px 28px}
+.card.rt{border-top:3px solid var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;margin-top:22px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+@media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-block;font-family:var(--mono);background:var(--cream);padding:4px 9px;border-radius:4px;margin:0 6px 6px 0;font-size:17px;color:#8a3a2e}
+.note{background:#f3efea;border-left:3px solid var(--red);padding:12px 18px;color:#55535c;margin-top:16px;border-radius:0 6px 6px 0}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;font-size:17px}
+.pager a{color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.pager a:hover{color:var(--red);text-decoration:underline}
+.pager .n{font-family:var(--mono);color:var(--soft);font-size:15px}
+.pager .nx{justify-self:end}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:0 16px;min-height:44px;font-size:16px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--org);border-color:var(--org);color:#fff;font-weight:600;font-size:19px;padding:0 22px}
+</style>
+<header class="top">
+<a class="brand" href="#inicio"><span class="logo" aria-hidden="true"><i style="width:100%"></i><i style="width:75%"></i><i style="width:100%"></i><i style="width:60%"></i></span><span><span>Laboratorio de</span><b>información</b></span></a>
+<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+</header>
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center;padding-top:20px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.ttl{border:2px solid #c9a6a0;padding:10px 18px 18px;display:inline-block;margin:16px 0 18px}
+.ttl h1{font-size:clamp(52px,8vw,108px);letter-spacing:-.06em;line-height:.92;font-weight:800}
+.ttl h1 em{font-style:normal;color:var(--org);display:block}
+.fig{background:linear-gradient(135deg,#a63f1c,#e0801f);color:#fff;border-radius:14px;padding:30px 36px;box-shadow:0 18px 40px rgba(120,50,10,.25)}
+.fig .hd{display:flex;justify-content:space-between;font-family:var(--mono);font-size:14px;letter-spacing:.1em;font-weight:600}
+.fig h3{font-size:clamp(30px,3.6vw,46px);letter-spacing:-.05em;margin:28px 0 24px;line-height:1.05}
+.fbits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:22px}
+.fbits span{font-family:var(--mono);font-size:15px;text-align:center;padding:7px 0;color:#4a2a14;border-right:1px solid rgba(255,255,255,.35)}
+.big{display:flex;align-items:center;gap:18px}
+.big b{font-size:clamp(48px,6vw,74px);letter-spacing:-.04em;font-weight:700}
+.big span{font-size:17px;font-weight:600;line-height:1.3}
+.start{display:grid;grid-template-columns:14em minmax(0,1fr);gap:20px;background:#f3efea;border-left:3px solid var(--red);padding:22px 28px;margin-top:40px;color:var(--soft);align-items:center}
+.start b{color:var(--red);font-weight:600}
+@media(max-width:600px){.start{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="s" id="inicio">
+<div class="hero">
+<div>
+<p class="eye">Laboratorio interactivo</p>
+<div class="ttl"><h1>Teoría de la <em>información</em></h1></div>
+<p class="lead" style="max-width:30ch">¿Qué hace informativo a un mensaje? Explora cómo se mide, se representa y se comunica la información.</p>
+<a class="btn pri" href="#codigos" style="display:inline-flex;align-items:center;text-decoration:none;gap:12px">Empezar a explorar <span aria-hidden="true">→</span></a>
+</div>
+<div class="fig">
+<div class="hd"><span>EJEMPLO DE CODIFICACIÓN</span><span>FIG. 01</span></div>
+<h3>Un mensaje,<br>dos formas de enviarlo.</h3>
+<div class="fbits" id="heroBits"></div>
+<div class="big"><b>3→2.375</b><span>bits por palabra<br>en el reto</span></div>
+</div>
+</div>
+<div class="start"><b>Por dónde empezamos</b><span>Probabilidad, códigos y entropía: tres ideas para pasar de lo que puede ocurrir a los bits que usamos para comunicarlo.</span></div>
+</section>
+
+<style>
+.words{display:grid;gap:12px}
+.word{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;background:#f8f6f3;font-size:19px;color:#55535c}
+.word .em{font-size:22px}
+.word .ar{color:var(--soft)}
+.word .cd{font-family:var(--mono);font-weight:600;color:#fff;background:var(--c);padding:3px 12px;border-radius:4px;font-size:18px;min-width:3.2em;text-align:center}
+.chd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chd b{color:var(--red);font-weight:600;font-size:clamp(20px,2.4vw,28px)}
+.area{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;margin-top:30px}
+.ylab{display:flex;flex-direction:column;font-family:var(--mono);font-size:13px;color:var(--soft);text-align:right}
+.ylab div{display:flex;align-items:center;justify-content:flex-end;gap:10px;overflow:hidden;white-space:nowrap}
+.plot{position:relative;height:270px;background:#f7f5f2;border-bottom:1px solid #bbb;border-left:1px solid #bbb;display:flex;flex-direction:column}
+.plot .row{display:flex;min-height:0}
+.plot .cell{color:#fff;font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.55);overflow:hidden;transition:width .35s}
+.plot .dash{position:absolute;top:0;bottom:0;border-left:1.5px dashed #777}
+.xax{position:relative;height:40px;font-family:var(--mono);font-size:13px;color:var(--soft)}
+.xax span{position:absolute;top:4px;transform:translateX(-50%)}
+.xax .t{position:static;display:block;text-align:center;padding-top:20px;transform:none}
+.cap{color:var(--soft);font-size:15px;margin-top:4px}
+</style>
+<section class="s" id="codigos">
+<p class="eye">02 / Código de longitud fija</p>
+<h2>El diccionario de Bob</h2>
+<p class="lead">Bob es mi amigo imaginario. Solo dice cuatro cosas. Y ahora las manda en binario.</p>
+<div class="two">
+<div class="card"><h3>De palabras a bits</h3><div class="words" id="w1"></div></div>
+<div class="card"><div class="chd"><h3>Longitud media</h3><b>2 bits por palabra</b></div><div id="a1"></div><p class="cap">Altura: probabilidad. Ancho: longitud del código.</p></div>
+</div>
+</section>
+
+<section class="s" id="variable">
+<p class="eye">03 / Código de longitud variable</p>
+<h2>Hablar de perros sale caro</h2>
+<p class="lead">Bob se mudó a Australia y ahora me cobran <strong>$5 por bit</strong>. Como no para de decir «perro», le dimos el código más corto.</p>
+<div class="two">
+<div class="card"><h3>De palabras a bits</h3><div class="words" id="w2"></div></div>
+<div class="card"><div class="chd"><h3>Longitud media = entropía</h3><b>1.75 bits por palabra</b></div><div id="a2"></div><p class="cap">Altura: probabilidad. Ancho: longitud del código. Pasa el cursor por una franja para ver su código.</p></div>
+</div>
+</section>
+
+<section class="s" id="regla">
+<p class="eye">04 / La regla de los prefijos</p>
+<h2>¿Dónde termina cada palabra?</h2>
+<p class="lead">Los bits están escritos en el orden en que llegan: el primero queda a la izquierda. Para saber dónde termina cada palabra sin usar separadores, <strong>ningún código completo puede ser el inicio de otro.</strong></p>
+<div class="half">
+<div class="card rt"><h3>Con conflicto</h3><div><span class="chip">0</span><span class="chip">01</span><span class="chip">1</span></div><p style="color:var(--soft);margin:8px 0 0">El mensaje <code>01</code> puede ser una sola palabra o dos: <code>0 | 1</code>.</p></div>
+<div class="card rt"><h3>Sin conflicto</h3><div><span class="chip">0</span><span class="chip">10</span><span class="chip">11</span></div><p style="color:var(--soft);margin:8px 0 0">El mensaje <code>01011</code> solo se puede leer como <code>0 | 10 | 11</code>.</p></div>
+</div>
+</section>
+
+<style>
+.grid{display:grid;gap:6px}
+.grow{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center}
+.grow>span{font-family:var(--mono);font-size:13px;color:var(--soft)}
+.gcells{display:flex;gap:4px}
+.gc{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:#f4f2ef;border-radius:4px;font-family:var(--mono);font-size:14px;color:#55535c;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px;overflow:hidden;white-space:nowrap}
+.gc:hover{border-color:var(--ink)}
+.gc.ch{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.gc.cf{background:repeating-linear-gradient(135deg,#efebe6 0 6px,#e3ddd6 6px 8px);color:#9a948c}
+.gc.as{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.legend{display:flex;gap:8px;margin:0 0 14px}
+.legend span{font-size:15px;padding:3px 10px;border-radius:4px}
+.legend .a{background:var(--red);color:#fff;font-weight:600}
+.legend .b{background:repeating-linear-gradient(135deg,#efebe6 0 6px,#e3ddd6 6px 8px);color:#6c6a72}
+</style>
+<section class="s" id="como-elegir">
+<p class="eye">05 / La regla en práctica</p>
+<h2>¿Cómo encontramos un prefijo?</h2>
+<p class="lead">Compara los códigos desde la izquierda. Si todo el código más corto coincide con el inicio del más largo, hay un conflicto.</p>
+<div class="two">
+<div class="card rt"><h3>Compara el inicio</h3>
+<p><span class="chip">10</span> sí es prefijo de <span class="chip">101</span>.</p>
+<p><span class="chip">10</span> no es prefijo de <span class="chip">110</span>.</p>
+<p style="color:var(--soft);margin:0">Al elegir un código, descarta tanto los que son su inicio como los que empiezan con él.</p></div>
+<div class="card"><div class="chd"><h3>Prueba en la tabla</h3><button class="btn" type="button" id="pReset">Volver al ejemplo</button></div>
+<div class="legend"><span class="a">Elegido</span><span class="b">En conflicto</span></div>
+<div class="grid" id="pGrid"></div>
+<p class="note" id="pMsg"></p></div>
+</div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.an{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:6px;background:#f8f6f3;padding:12px 6px;text-align:center;min-height:44px;color:#55535c}
+.an .em{font-size:24px;display:block}
+.an b{display:block;font-size:20px;color:var(--c);margin-top:4px}
+.an small{font-family:var(--mono);font-size:13px;color:var(--soft)}
+.an.sel{background:#fff;box-shadow:0 0 0 2px var(--c) inset}
+.an.done small{color:var(--ink);font-weight:600}
+.cnt{font-family:var(--mono);font-size:14px;color:var(--soft);background:#f3efea;padding:6px 12px;border-radius:4px}
+.acts{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.gwrap{overflow-x:auto}
+.gwrap .grid{min-width:560px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:17px}
+th{font-weight:500;color:var(--soft);font-size:16px}
+td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:10px}
+td code{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.stats div{background:#f3efea;border-radius:6px;padding:12px 14px;color:var(--soft);font-size:15px}
+.stats b{display:block;font-size:30px;color:var(--red);font-weight:600;line-height:1.2}
+.stats b small{font-size:14px;color:var(--soft);font-weight:400}
+.sub2{color:var(--soft);margin:-4px 0 18px}
+</style>
+<section class="s" id="prefijos">
+<p class="eye">06 / Pon a prueba la regla</p>
+<h2>El reto de las ocho palabras</h2>
+<p class="lead">Con un código fijo usaríamos 3 bits por palabra. ¿Puedes bajar ese promedio sin que ningún código sea el inicio de otro?</p>
+<div class="card" style="margin-top:22px">
+<div class="chd"><h3>1. Elige un animal y asígnale un código</h3></div>
+<div class="chd" style="margin-bottom:14px"><span style="color:var(--soft)">Elige una tarjeta y luego toca una celda. Para quitar un código, vuelve a tocar la celda con el mismo animal seleccionado.</span><span class="cnt" id="rCnt"></span></div>
+<div class="cards" id="rCards"></div>
+<div class="gwrap"><div class="grid" id="rGrid"></div></div>
+<p class="note" id="rMsg">Elige un animal para empezar.</p>
+<div class="acts"><button class="btn" type="button" id="rRow">Mostrar otra fila</button><button class="btn" type="button" id="rReset">Reiniciar reto</button><button class="btn pri" type="button" id="rCheck">Verificar</button></div>
+</div>
+<h3 style="font-size:32px;margin-top:40px">2. Revisa el diccionario y el promedio</h3>
+<p class="sub2">Las probabilidades son fijas. El diccionario se actualiza con los códigos que colocas arriba.</p>
+<div class="half" style="margin-top:0">
+<div class="card"><h3>Tu diccionario</h3><table><thead><tr><th>Palabra</th><th>Probabilidad</th><th>Código</th></tr></thead><tbody id="rDict"></tbody></table></div>
+<div class="card"><div class="chd"><h3>El área es el promedio</h3><span class="m" style="color:var(--soft)">Σ p(x)L(x)</span></div>
+<div class="stats"><div>Promedio actual<b id="sAvg">—</b></div><div>Entropía<b>2.375 <small>bits</small></b></div><div>Brecha<b id="sGap">—</b></div></div>
+<div id="a3"></div>
+<p class="cap">Altura = probabilidad. Ancho = bits del código. La línea punteada marca el punto de partida de 3 bits.</p>
+<p class="note" id="rNote"></p></div>
+</div>
+</section>
+
+<section class="s" id="respuestas">
+<p class="eye">07 / Respuestas de la tabla</p>
+<h2>Dos soluciones para ocho palabras</h2>
+<p class="lead">Con las probabilidades iniciales, ambas llegan a <strong>2.375 bits por palabra</strong> sin conflictos.</p>
+<div class="half" id="sols"></div>
+</section>
+
+<style>
+.gsvg{width:100%;height:auto;display:block}
+.gsvg text{font-family:"Fira Sans",sans-serif;fill:#55535c}
+.vals{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.vals button{min-width:48px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:17px;color:var(--ink)}
+.vals button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.res{font-size:clamp(30px,3.4vw,44px);color:var(--red);font-weight:500;letter-spacing:-.02em;margin:6px 0 14px}
+</style>
+<section class="s" id="logaritmo">
+<p class="eye">08 / El logaritmo base 2</p>
+<h2>¿A qué potencia elevamos el 2?</h2>
+<p class="lead">Eso pregunta <code>log₂(x)</code>. Como 2<sup>3</sup> = 8, el logaritmo de 8 en base 2 es 3.</p>
+<div class="two" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+<div class="card"><h3>Gráfica de log₂(x)</h3><svg class="gsvg" id="gLog" viewBox="0 0 640 380" role="img" aria-label="Gráfica de logaritmo base 2"></svg><p class="cap">Al duplicar x, el logaritmo sube una unidad.</p></div>
+<div class="card rt"><h3>Prueba un valor de x</h3><div class="res" id="logRes"></div><div class="vals" id="logVals"></div>
+<p class="note">Entre 0 y 1, el resultado es negativo: 2<sup>−1</sup> = 1/2. En x = 0, el logaritmo no está definido.</p></div>
+</div>
+</section>
+
+<section class="s" id="informacion">
+<p class="eye">09 / De probabilidad a información</p>
+<h2>Cuanto más raro, más informa</h2>
+<p class="lead">Para una probabilidad mayor que cero, usamos <code>I(p) = −log₂(p)</code>. Como p no supera 1, el signo menos hace que la información sea no negativa.</p>
+<div class="two" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+<div class="card"><h3>Gráfica de −log₂(p)</h3><svg class="gsvg" id="gInf" viewBox="0 0 640 380" role="img" aria-label="Gráfica de menos logaritmo base 2 de p"></svg></div>
+<div class="card rt"><h3>Prueba una probabilidad</h3><div class="res" id="infRes"></div><div class="vals" id="infVals"></div>
+<p class="note">En el reto, las palabras con probabilidad 1/2 y 1/16 usaban 1 y 4 bits. Esta medida también admite fracciones de bit para otras probabilidades.</p></div>
+</div>
+</section>
+
+<style>
+.ent{background:#f3efea;border-left:3px solid var(--red);padding:18px 24px;border-radius:0 8px 8px 0;margin-bottom:22px}
+.ent h3{margin-bottom:4px}
+.ent .m{color:var(--soft);font-size:18px}
+.ent b{display:block;font-size:clamp(44px,5vw,62px);color:var(--red);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:6px}
+.ev td{padding:7px 6px}
+.ev input{width:5.6em;font:16px var(--mono);padding:8px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
+.ev .x{border:0;background:none;color:var(--soft);min-width:44px;min-height:44px;font-size:18px}
+.ev .sw{display:inline-block;width:12px;height:12px;margin-right:10px;vertical-align:-1px}
+.pre{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+</style>
+<section class="s" id="probabilidad">
+<p class="eye">10 / Incertidumbre</p>
+<h2>¿Qué pasa si un evento domina?</h2>
+<p class="lead">El ancho de cada barra es la probabilidad de un evento y su altura es la información que aporta al ocurrir. Juntas, las barras cubren el intervalo de 0 a 1.</p>
+<div class="two" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+<div class="card"><h3>El área total es la entropía</h3><svg class="gsvg" id="gEnt" viewBox="0 0 640 380" role="img" aria-label="Barras de información por evento"></svg>
+<p class="cap">El área de cada barra es p<sub>i</sub> × (−log₂ p<sub>i</sub>). Un evento con probabilidad cero no ocupa ancho ni aporta área.</p></div>
+<div class="card" style="padding:20px">
+<div class="ent"><h3>Entropía de la distribución</h3><span class="m">H(X) = −Σᵢ pᵢ log₂(pᵢ)</span><b id="hOut"></b></div>
+<div class="chd"><h3>Probabilidades</h3><button class="btn" type="button" id="eAdd">+ Evento</button></div>
+<table class="ev"><thead><tr><th>Evento</th><th>Editar %</th><th>Bits</th><th></th></tr></thead><tbody id="eBody"></tbody></table>
+<p class="cap" id="eSum"></p>
+<div class="pre"><button class="btn" type="button" id="eU">Reparto uniforme</button><button class="btn" type="button" id="e90">Un evento al 90 %</button><button class="btn" type="button" id="eR">Porcentajes al azar</button></div>
+</div>
+</div>
+</section>
+
+<div class="pager"><a id="prev" href="#"></a><span class="n" id="pn"></span><a id="next" class="nx" href="#"></a></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const L2=Math.log2;
+const S=['inicio','codigos','variable','regla','como-elegir','prefijos','respuestas','logaritmo','informacion','probabilidad'];
+const NAMES=['Inicio','La historia de Bob','Longitud variable','La regla','Encontrar prefijos','Reto','Respuestas','El logaritmo base 2','De probabilidad a información','Incertidumbre'];
+const TABS=[['01','Inicio',[0]],['02–03','La historia de Bob',[1,2]],['04–05','La regla',[3,4]],['06','Reto',[5]],['07','Respuestas',[6]],['08–10','Probabilidad',[7,8,9]]];
+$('tabs').innerHTML=TABS.map(([n,t,ix])=>`<a href="#${S[ix[0]]}" data-ix="${ix.join(',')}"><small>${n}</small>${t}</a>`).join('');
+
+function route(){
+  let i=S.indexOf(location.hash.slice(1));if(i<0)i=0;
+  document.querySelectorAll('section.s').forEach(s=>s.classList.toggle('on',s.id===S[i]));
+  document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.ix.split(',').map(Number).includes(i);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  const p=$('prev'),n=$('next');
+  p.style.visibility=i>0?'visible':'hidden';n.style.visibility=i<S.length-1?'visible':'hidden';
+  if(i>0){p.href='#'+S[i-1];p.textContent='← '+NAMES[i-1];}
+  if(i<S.length-1){n.href='#'+S[i+1];n.textContent=NAMES[i+1]+' →';}
+  $('pn').textContent=String(i+1).padStart(2,'0')+' / 10';
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* datos */
+const BOB=[{n:'perro',e:'🐶',p:1/2,f:'1/2',c:'#b0504a'},{n:'gato',e:'🐱',p:1/4,f:'1/4',c:'#8a6d1a'},{n:'pez',e:'🐟',p:1/8,f:'1/8',c:'#4a8fdc'},{n:'ave',e:'🐦',p:1/8,f:'1/8',c:'#4b4fcf'}];
+const FIX=['00','01','10','11'],VAR=['0','10','110','111'];
+const AN=[{n:'perro',e:'🐶',p:.5,c:'#b0504a'},{n:'gato',e:'🐱',p:.125,c:'#8a6d1a'},{n:'pez',e:'🐟',p:.0625,c:'#4a8fdc'},{n:'ave',e:'🐦',p:.0625,c:'#4b4fcf'},{n:'zorro',e:'🦊',p:.0625,c:'#c0703a'},{n:'rana',e:'🐸',p:.0625,c:'#4f9a5a'},{n:'conejo',e:'🐰',p:.0625,c:'#8a6bb0'},{n:'tortuga',e:'🐢',p:.0625,c:'#3f8a7a'}];
+const pct=p=>(p*100)+' %';
+
+/* portada */
+$('heroBits').innerHTML=[['0'],['1','0','0'],['1','0','1','0'],['1','0','1','1']].map((r,k)=>[0,1,2,3].map(j=>`<span style="background:${j<r.length?['#ffffff','#e8c9a0','#f3dfc5','#e6b781'][k]:'transparent'};border-right-color:${j<r.length?'rgba(255,255,255,.35)':'rgba(255,255,255,.25)'}">${r[j]??''}</span>`).join('')).join('');
+
+/* palabras y gráfica de área */
+function words(el,codes){$(el).innerHTML=BOB.map((w,k)=>`<div class="word" style="--c:${w.c}"><span class="em" aria-hidden="true">${w.e}</span><span>${w.n}</span><span class="ar" aria-hidden="true">→</span><span class="cd">${codes[k]}</span></div>`).join('');}
+function area(el,items,max,dash){
+  const lab=items.map(it=>`<div style="height:${it.p*100}%">${it.n}&nbsp;&nbsp;${it.f||''}</div>`).join('');
+  const rows=items.map(it=>`<div class="row" style="height:${it.p*100}%">${[...(it.code||'')].map(b=>`<div class="cell" title="${it.n}: probabilidad ${it.f||pct(it.p)}, código ${it.code}" style="width:${100/max}%;background:${it.c}">${it.p>=.06?b:''}</div>`).join('')}</div>`).join('');
+  const ticks=Array.from({length:max+1},(_,k)=>`<span style="left:${k/max*100}%">${k}</span>`).join('');
+  $(el).innerHTML=`<div class="area"><div class="ylab"><div style="height:0;overflow:visible;justify-content:flex-start;margin-top:-18px">p(x)</div>${lab}</div><div><div class="plot">${rows}${dash?`<div class="dash" style="left:${dash/max*100}%"></div>`:''}</div><div class="xax">${ticks}<span class="t">L(x): longitud en bits</span></div></div></div>`;
+}
+words('w1',FIX);area('a1',BOB.map((w,k)=>({...w,code:FIX[k]})),3);
+words('w2',VAR);area('a2',BOB.map((w,k)=>({...w,code:VAR[k]})),3);
+
+/* tabla de prefijos */
+const clash=(a,b)=>a.startsWith(b)||b.startsWith(a);
+const codesOf=n=>Array.from({length:2**n},(_,k)=>k.toString(2).padStart(n,'0'));
+let pSel=['10'],pMsgT='Elige una celda para ver cuáles quedan en conflicto.';
+function pDraw(){
+  $('pGrid').innerHTML=[1,2,3].map(n=>`<div class="grow"><span>${n} bit${n>1?'s':''}</span><div class="gcells">${codesOf(n).map(c=>{const ch=pSel.includes(c),cf=!ch&&pSel.some(s=>clash(s,c));return `<button type="button" class="gc${ch?' ch':cf?' cf':''}" data-c="${c}" aria-pressed="${ch}">${c}</button>`}).join('')}</div></div>`).join('');
+  $('pMsg').textContent=pMsgT;
+}
+$('pGrid').addEventListener('click',e=>{const b=e.target.closest('.gc');if(!b)return;const c=b.dataset.c;
+  if(pSel.includes(c)){pSel=pSel.filter(x=>x!==c);pMsgT=`Quitaste ${c}.`;}
+  else{const k=pSel.find(s=>clash(s,c));if(k){pMsgT=`${c} choca con ${k}: ${k.length<c.length?k+' es el inicio de '+c:c+' es el inicio de '+k}.`;}else{pSel.push(c);pMsgT=`Elegiste ${c}. Fíjate cuáles quedan en conflicto.`;}}
+  pDraw();});
+$('pReset').onclick=()=>{pSel=['10'];pMsgT='Elige una celda para ver cuáles quedan en conflicto.';pDraw();};
+pDraw();
+
+/* reto */
+let st={codes:{},rows:4},sel=null,rMsgT='Elige un animal para empezar.';
+const hot=window.claude?.hot;
+function rDraw(){
+  const codes=st.codes,done=AN.filter(a=>codes[a.n]).length;
+  $('rCnt').textContent=done+' de 8 asignados';
+  $('rCards').innerHTML=AN.map(a=>`<button type="button" class="an${sel===a.n?' sel':''}${codes[a.n]?' done':''}" style="--c:${a.c}" data-a="${a.n}" aria-pressed="${sel===a.n}"><span class="em" aria-hidden="true">${a.e}</span>${a.n}<b>${pct(a.p)}</b><small>${codes[a.n]||'Sin código'}</small></button>`).join('');
+  const used=Object.entries(codes);
+  $('rGrid').innerHTML=Array.from({length:st.rows},(_,i)=>i+1).map(n=>`<div class="grow"><span>${n} bit${n>1?'s':''}</span><div class="gcells">${codesOf(n).map(c=>{const own=used.find(([,v])=>v===c);if(own){const a=AN.find(x=>x.n===own[0]);return `<button type="button" class="gc as" style="--c:${a.c}" data-c="${c}" title="${a.n}"><span aria-hidden="true">${a.e}</span>${n<=3?c:''}</button>`}const cf=used.some(([,v])=>clash(v,c));return `<button type="button" class="gc${cf?' cf':''}" data-c="${c}">${n<=4?c:''}</button>`}).join('')}</div></div>`).join('');
+  $('rMsg').textContent=rMsgT;
+  $('rRow').disabled=st.rows>=5;
+  $('rDict').innerHTML=AN.map(a=>`<tr style="--c:${a.c}"><td><span class="dot"></span><span aria-hidden="true">${a.e}</span> ${a.n}</td><td>${pct(a.p)}</td><td>${codes[a.n]?`<code>${codes[a.n]}</code>`:'–'}</td></tr>`).join('');
+  const mx=Math.max(4,st.rows);
+  area('a3',AN.map(a=>({n:a.e,p:a.p,c:a.c,code:codes[a.n]||'',f:''})),mx,3);
+  const pend=8-done;
+  if(pend){$('sAvg').innerHTML='—';$('sGap').innerHTML='—';$('rNote').textContent=`Asigna un código a las palabras pendientes (${pend}).`;}
+  else{const avg=AN.reduce((s,a)=>s+a.p*codes[a.n].length,0),gap=avg-2.375;
+    $('sAvg').innerHTML=`${avg.toFixed(3)} <small>bits</small>`;$('sGap').innerHTML=`${gap.toFixed(3)} <small>bits</small>`;
+    $('rNote').textContent=gap<1e-9?'¡Tu promedio es igual a la entropía! No se puede bajar más.':avg<3?`Bajaste de 3 a ${avg.toFixed(3)} bits. Todavía puedes acercarte a 2.375.`:`Tu promedio es ${avg.toFixed(3)} bits: todavía no le ganas al código fijo de 3 bits.`;}
+  hot?.snapshot?.(()=>({codes:st.codes,rows:st.rows}));
+}
+$('rCards').addEventListener('click',e=>{const b=e.target.closest('.an');if(!b)return;sel=b.dataset.a;rMsgT=`Elegiste ${sel}. Ahora toca una celda para darle un código.`;rDraw();});
+$('rGrid').addEventListener('click',e=>{const b=e.target.closest('.gc');if(!b)return;const c=b.dataset.c;
+  if(!sel){rMsgT='Elige un animal para empezar.';return rDraw();}
+  if(st.codes[sel]===c){delete st.codes[sel];rMsgT=`Quitaste el código de ${sel}.`;return rDraw();}
+  const k=Object.entries(st.codes).find(([n,v])=>n!==sel&&clash(v,c));
+  if(k){rMsgT=`${c} choca con ${k[1]} (${k[0]}). Ningún código puede ser el inicio de otro.`;return rDraw();}
+  st.codes[sel]=c;rMsgT=`${sel} ahora usa ${c} (${c.length} bit${c.length>1?'s':''}).`;
+  const nx=AN.find(a=>!st.codes[a.n]);sel=nx?nx.n:null;rDraw();});
+$('rRow').onclick=()=>{st.rows=Math.min(5,st.rows+1);rDraw();};
+$('rReset').onclick=()=>{st={codes:{},rows:4};sel=null;rMsgT='Elige un animal para empezar.';rDraw();};
+$('rCheck').onclick=()=>{const pend=AN.filter(a=>!st.codes[a.n]).length;
+  if(pend){rMsgT=pend>1?`Faltan ${pend} palabras por codificar.`:'Falta 1 palabra por codificar.';}
+  else{const avg=AN.reduce((s,a)=>s+a.p*st.codes[a.n].length,0);rMsgT=Math.abs(avg-2.375)<1e-9?`¡Correcto! Sin conflictos y con ${avg.toFixed(3)} bits por palabra: igual a la entropía.`:`Sin conflictos: ${avg.toFixed(3)} bits por palabra. El mínimo posible es 2.375.`;}
+  rDraw();};
+
+/* respuestas */
+const sol=(t,a,b,c)=>`<div class="card rt"><h3>${t}</h3><div style="display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 12px;align-items:center;color:var(--soft)"><span>50 %</span><div>${a.map(x=>`<span class="chip">${x}</span>`).join('')}</div><span>12.5 %</span><div>${b.map(x=>`<span class="chip">${x}</span>`).join('')}</div><span>6.25 % c/u</span><div>${c.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>`;
+$('sols').innerHTML=sol('Con 0 como código más corto',['0'],['100'],['1010','1011','1100','1101','1110','1111'])+sol('Con 1 como código más corto',['1'],['011'],['0000','0001','0010','0011','0100','0101']);
+
+/* gráficas de funciones */
+function plot(svg,{xmin,xmax,ymin,ymax,xt,yt,f,x0,xlab,xs}){
+  const L=70,R=610,T=20,B=320,X=x=>L+(xs?xs(x):(x-xmin)/(xmax-xmin))*(R-L),Y=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
+  let s='';
+  yt.forEach(v=>{s+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#888':'#e4e0db'}"/><text x="${L-12}" y="${Y(v)+5}" text-anchor="end" font-size="15">${v}</text>`;});
+  xt.forEach(v=>{s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${B}" stroke="#e4e0db"/><text x="${X(v)}" y="${B+24}" text-anchor="middle" font-size="15">${v}</text>`;});
+  s+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="#888"/>`;
+  let d='',first=true;
+  for(let k=0;k<=400;k++){const x=xmin+(xmax-xmin)*k/400;const y=f(x);if(!isFinite(y)||y<ymin-0.5||y>ymax+0.5)continue;d+=(first?'M':'L')+X(x).toFixed(1)+' '+Y(Math.max(ymin,Math.min(ymax,y))).toFixed(1);first=false;}
+  s+=`<path d="${d}" fill="none" stroke="#b5473a" stroke-width="3"/>`;
+  const y0=f(x0);
+  s+=`<line x1="${L}" x2="${X(x0)}" y1="${Y(y0)}" y2="${Y(y0)}" stroke="#888" stroke-dasharray="5 4"/><line x1="${X(x0)}" x2="${X(x0)}" y1="${Y(y0)}" y2="${Y(Math.max(0,ymin))}" stroke="#888" stroke-dasharray="5 4"/><circle cx="${X(x0)}" cy="${Y(y0)}" r="7" fill="#b5473a"/>`;
+  s+=`<text x="${(L+R)/2}" y="${B+52}" text-anchor="middle" font-size="16">${xlab}</text>`;
+  svg.innerHTML=s;
+}
+const fr=x=>({0.0625:'1/16',0.125:'1/8',0.25:'1/4',0.5:'1/2'})[x]||String(x);
+let lx=8,ip=.5;
+function logDraw(){
+  plot($('gLog'),{xmin:0.001,xmax:8,ymin:-3,ymax:3,xt:[0,1,2,4,8],yt:[-3,-2,-1,0,1,2,3],f:L2,x0:lx,xlab:'Valor de x'});
+  $('logRes').innerHTML=`log<sub>2</sub>(${fr(lx)}) = ${L2(lx)}`;
+  $('logVals').innerHTML=[.125,.25,.5,1,2,4,8].map(v=>`<button type="button" class="${v===lx?'on':''}" data-v="${v}" aria-pressed="${v===lx}">${fr(v)}</button>`).join('');
+}
+$('logVals').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lx=+b.dataset.v;logDraw();}});
+function infDraw(){
+  plot($('gInf'),{xmin:0.03,xmax:1,ymin:0,ymax:4,xt:[0,.25,.5,.75,1],yt:[0,1,2,3,4],f:p=>-L2(p),x0:ip,xlab:'Probabilidad p',xs:x=>x});
+  const v=-L2(ip);$('infRes').innerHTML=`−log<sub>2</sub>(${fr(ip)}) = ${v===0?0:v} bit${v===1?'':'s'}`;
+  $('infVals').innerHTML=[.0625,.125,.25,.5,1].map(v=>`<button type="button" class="${v===ip?'on':''}" data-v="${v}" aria-pressed="${v===ip}">${fr(v)}</button>`).join('');
+}
+$('infVals').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ip=+b.dataset.v;infDraw();}});
+
+/* entropía editable */
+const EC=['#b8501f','#d9925c','#e8d8bd','#a33a2c','#7a2e2a','#c96f3f','#e3b47c','#5c2520'];
+let ev=[12.78,17.66,47.77,21.79];
+function eDraw(full){
+  const tot=ev.reduce((a,b)=>a+(b>0?b:0),0)||1,P=ev.map(v=>(v>0?v:0)/tot);
+  const H=P.reduce((s,p)=>p>0?s-p*L2(p):s,0);
+  $('hOut').textContent=H.toFixed(3)+' bits';
+  if(full){$('eBody').innerHTML=ev.map((v,k)=>`<tr><td><span class="sw" style="background:${EC[k]}"></span>Evento ${k+1}</td><td><input type="number" id="ev${k}" min="0" max="100" step="0.01" value="${v}" aria-label="Porcentaje del evento ${k+1}"></td><td class="m" id="eb${k}"></td><td><button type="button" class="x" data-k="${k}" aria-label="Quitar evento ${k+1}" ${ev.length<=2?'disabled':''}>×</button></td></tr>`).join('');}
+  P.forEach((p,k)=>{$('eb'+k).textContent=p>0?(-L2(p)).toFixed(3):'–';});
+  const sum=ev.reduce((a,b)=>a+(+b||0),0);
+  $('eSum').textContent=Math.abs(sum-100)<0.05?'':`Los porcentajes suman ${sum.toFixed(2)} %; se reparten de nuevo para que sumen 100 %.`;
+  const mb=Math.max(3,Math.ceil(Math.max(...P.filter(p=>p>0).map(p=>-L2(p))))),ymax=Math.min(mb,8);
+  const Lx=60,R=620,T=30,B=310,X=x=>Lx+x*(R-Lx),Y=y=>B-y/ymax*(B-T);
+  let s=`<rect x="${Lx}" y="${T}" width="${R-Lx}" height="${B-T}" fill="#f3f0ec"/><text x="${Lx}" y="18" font-size="15">Información (bits)</text>`;
+  for(let v=0;v<=ymax;v++)s+=`<text x="${Lx-10}" y="${Y(v)+5}" text-anchor="end" font-size="14">${v}</text>`;
+  [0,.25,.5,.75,1].forEach(v=>{s+=`<text x="${X(v)}" y="${B+22}" text-anchor="middle" font-size="14" font-family="IBM Plex Mono,monospace">${v}</text>`;});
+  s+=`<text x="${(Lx+R)/2}" y="${B+50}" text-anchor="middle" font-size="16">Probabilidad acumulada</text>`;
+  let c=0;P.forEach((p,k)=>{if(p<=0)return;const h=Math.min(-L2(p),ymax);s+=`<rect x="${X(c)}" y="${Y(h)}" width="${Math.max(X(c+p)-X(c),0.5)}" height="${B-Y(h)}" fill="${EC[k]}"><title>Evento ${k+1}: p = ${p.toFixed(4)}, ${(-L2(p)).toFixed(3)} bits</title></rect>`;if(X(c+p)-X(c)>28)s+=`<text x="${(X(c)+X(c+p))/2}" y="${(Y(h)+B)/2+5}" text-anchor="middle" font-size="15" font-weight="600" style="fill:${k===2||k===6?'#55535c':'#fff'}">E${k+1}</text>`;c+=p;});
+  $('gEnt').innerHTML=s;
+  hot?.snapshot?.(()=>({codes:st.codes,rows:st.rows,ev}));
+}
+$('eBody').addEventListener('input',e=>{const m=/^ev(\d+)$/.exec(e.target.id);if(m){ev[+m[1]]=parseFloat(e.target.value)||0;eDraw(false);}});
+$('eBody').addEventListener('click',e=>{const b=e.target.closest('.x');if(b&&ev.length>2){ev.splice(+b.dataset.k,1);eDraw(true);}});
+$('eAdd').onclick=()=>{if(ev.length<8){ev.push(10);eDraw(true);}};
+const r2=v=>Math.round(v*100)/100;
+$('eU').onclick=()=>{ev=ev.map(()=>r2(100/ev.length));eDraw(true);};
+$('e90').onclick=()=>{ev=ev.map((_,k)=>k===0?90:r2(10/(ev.length-1)));eDraw(true);};
+$('eR').onclick=()=>{const w=ev.map(()=>Math.random()+0.05),t=w.reduce((a,b)=>a+b,0);ev=w.map(x=>r2(x/t*100));eDraw(true);};
+
+function start(d){d=d||{};if(d.codes)st.codes=d.codes;if(d.rows)st.rows=d.rows;if(Array.isArray(d.ev))ev=d.ev;rDraw();logDraw();infDraw();eDraw(true);route();}
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

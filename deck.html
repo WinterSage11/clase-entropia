@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck de entropía y loss</title>
+<meta name="claude:search" content="Presentación en HTML, en español, para principiantes: sorpresa, bits, nats, entropía, entropía cruzada, divergencia KL, loss, softmax y perplejidad. Se avanza con flechas, tiene notas para el expositor, diapositivas interactivas con controles deslizantes y un modo que pone un minijuego de corredor infinito al lado de las diapositivas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#5b6672,#a3adb8);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f2f4f6,#1a2027);--y:#ffd84a;--teal:#0f5d5a;--coral:#ff6f59;--blue:#3d7bd9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#wrap{display:flex;height:100%}
+#deck{position:relative;flex:1 1 auto;height:100%;overflow:hidden}
+#side{display:none;flex:0 0 38%;border-left:1px solid var(--line);background:#0b2423}
+#side iframe{width:100%;height:100%;border:0;display:block}
+body.split #side{display:block}
+@media(max-width:760px){#wrap{flex-direction:column}body.split #side{flex:0 0 42%;border-left:0;border-top:1px solid var(--line)}}
+.slide{position:absolute;inset:0 0 56px 0;display:none;flex-direction:column;justify-content:center;padding:4vmin max(6vmin,18px);overflow-y:auto}
+.slide.on{display:flex}
+.slide h1{font-size:clamp(32px,6.4vmin,76px);line-height:1.04;margin:0 0 .35em;font-weight:800;max-width:20ch}
+.slide h2{font-size:clamp(26px,5vmin,58px);line-height:1.06;margin:0 0 .45em;font-weight:800;max-width:24ch}
+.slide p,.slide li{font-size:clamp(17px,2.7vmin,30px);line-height:1.4;max-width:40ch;margin:0 0 .6em}
+.slide ul{padding-left:1.1em;margin:0 0 .6em}
+.slide .big{font-size:clamp(48px,13vmin,160px);font-weight:800;line-height:1;margin:0 0 .15em;font-variant-numeric:tabular-nums}
+.f{font-family:"Cambria Math","STIX Two Math",Georgia,serif;white-space:nowrap}
+.eq{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:clamp(22px,4vmin,46px);background:var(--panel);padding:.35em .7em;border-radius:12px;display:inline-block;margin:0 0 .6em;max-width:100%;overflow-x:auto}
+.mark{background:var(--y);color:#101418;padding:0 .2em;border-radius:4px}
+.sub{color:var(--soft)}
+.sec{background:var(--teal);color:#fff}
+.sec .sub{color:#bfe3dd}
+.sec h1{font-size:clamp(40px,9vmin,110px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4vmin;align-items:start}
+.card{background:var(--panel);border-radius:16px;padding:3vmin}
+.card h3{font-size:clamp(19px,3vmin,34px);margin:0 0 .3em}
+.hint{font-size:15px!important;color:var(--soft)}
+.slide svg{width:100%;max-width:720px;height:auto;display:block}
+svg text{font-family:Manrope,system-ui,sans-serif}
+.bars{display:grid;gap:1.4vmin;max-width:720px;margin:0 0 2vmin}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;font-size:clamp(15px,2.3vmin,26px)}
+.bar b{font-weight:700}
+.tr{height:clamp(26px,4.4vmin,48px);display:flex}
+.fill{background:var(--blue);color:#fff;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-weight:700;white-space:nowrap;font-size:clamp(14px,2.1vmin,24px)}
+.fill.y{background:var(--y);color:#101418}.fill.c{background:var(--coral);color:#101418}.fill.g{background:#8d99a6;color:#101418}
+.boxes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:720px;margin:0 0 1vmin}
+.boxes span{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:clamp(14px,2.6vmin,30px);background:var(--panel)}
+.boxes span.out{opacity:.25}.boxes span.win{background:var(--y);color:#101418}
+.q{font-weight:700;font-size:clamp(15px,2.3vmin,26px);margin:1vmin 0 .4vmin}
+input[type=range]{width:100%;max-width:720px;height:44px;accent-color:var(--blue)}
+input[type=range]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.read{font-size:clamp(18px,3vmin,34px);font-weight:700;font-variant-numeric:tabular-nums}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1.6vmin 4vmin}
+.gloss p{font-size:clamp(15px,2.2vmin,24px);margin:0;max-width:none}
+.slide a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px}
+iframe.demo{width:100%;max-width:1000px;height:min(60vh,520px);border:0;border-radius:14px;background:#0b2423}
+.notes{display:none}
+</style>
+<div id="wrap">
+<main id="deck" aria-live="polite">
+
+<section class="slide" data-who="Francisco y Gibrán">
+<h1>Entropía, bits y loss, explicados para humanos</h1>
+<p>Una clase de 50 minutos para que nadie se quede con huecos: qué es un bit, qué es un nat y qué significa de verdad ese número que baja cuando entrenas.</p>
+<p class="hint">← → para avanzar · N muestra las notas · J abre el juego al lado · F pantalla completa</p>
+<aside class="notes">Preséntense. Digan que la clase es para todos, incluso para quien nunca entendió del todo por qué la loss se llama así. Pidan que interrumpan cuando algo no quede claro: eso es justo lo que queremos.</aside>
+</section>
+
+<section class="slide" data-who="Francisco">
+<p class="sub">La promesa de hoy</p>
+<p class="big">loss = 2.30</p>
+<h2>Al terminar vas a saber por qué este número aparece justo al empezar a entrenar un clasificador de 10 clases.</h2>
+<p>Spoiler: no es casualidad, y te dice algo útil sobre tu modelo.</p>
+<aside class="notes">Pregunten al público si alguien ha visto este número en sus logs. Muchos sí. No den la respuesta aún: se resuelve en la parte 4.</aside>
+</section>
+
+<section class="slide sec" data-who="Francisco">
+<p class="sub">Parte 1 · 10 minutos</p>
+<h1>Sorpresa</h1>
+<p>Lo raro trae más información que lo obvio.</p>
+<aside class="notes">Cambio de sección. Todo lo demás de la clase se construye a partir de esta idea.</aside>
+</section>
+
+<section class="slide" data-who="Francisco">
+<h2>¿Qué noticia te sorprende más?</h2>
+<div class="cols">
+<div class="card"><h3>“Mañana va a amanecer”</h3><p>Pasa siempre. Probabilidad casi 1. No aprendiste nada nuevo.</p><p class="read">Sorpresa ≈ 0</p></div>
+<div class="card"><h3>“Mañana nieva en Mérida”</h3><p>Casi nunca pasa. Probabilidad diminuta. Si pasa, es noticia.</p><p class="read">Sorpresa enorme</p></div>
+</div>
+<p>Idea clave: <span class="mark">entre menos probable es algo, más información trae cuando pasa.</span></p>
+<aside class="notes">Pidan otro ejemplo al público. La palabra técnica es "sorpresa" o "autoinformación". Lo que sigue es ponerle número.</aside>
+</section>
+
+<section class="slide" data-who="Francisco">
+<h2>Un bit es una pregunta de sí o no</h2>
+<p>Pensé un número del 1 al 8. ¿Cuántas preguntas necesitas?</p>
+<p class="q">¿Es mayor que 4? Sí</p>
+<div class="boxes"><span class="out">1</span><span class="out">2</span><span class="out">3</span><span class="out">4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+<p class="q">¿Es mayor que 6? Sí</p>
+<div class="boxes"><span class="out">1</span><span class="out">2</span><span class="out">3</span><span class="out">4</span><span class="out">5</span><span class="out">6</span><span>7</span><span>8</span></div>
+<p class="q">¿Es el 7? No → es el 8</p>
+<div class="boxes"><span class="out">1</span><span class="out">2</span><span class="out">3</span><span class="out">4</span><span class="out">5</span><span class="out">6</span><span class="out">7</span><span class="win">8</span></div>
+<p>8 opciones = 2 × 2 × 2 → <span class="mark">3 preguntas = 3 bits</span>.</p>
+<aside class="notes">Juéguenlo en vivo con alguien del público. Cada pregunta buena parte las opciones a la mitad. Por eso bits = log₂(número de opciones): con 1024 opciones bastan 10 preguntas.</aside>
+</section>
+
+<section class="slide" data-who="Francisco">
+<h2>La fórmula de la sorpresa</h2>
+<p class="eq">sorpresa = log₂(1 / p)</p>
+<div class="bars">
+<div class="bar"><b>p = 1</b><div class="tr"><div class="fill g" style="width:4%">0</div></div></div>
+<div class="bar"><b>p = 1/2</b><div class="tr"><div class="fill" style="width:10%">1 bit</div></div></div>
+<div class="bar"><b>p = 1/8</b><div class="tr"><div class="fill" style="width:30%">3 bits</div></div></div>
+<div class="bar"><b>p = 1/1024</b><div class="tr"><div class="fill c" style="width:100%">10 bits</div></div></div>
+</div>
+<p>Cada vez que algo es <strong>la mitad</strong> de probable, cuesta <strong>un bit más</strong>.</p>
+<aside class="notes">Lo único que hace la fórmula es contar cuántas "mitades" hay que partir para llegar a ese evento. Si p = 1/8, son 3 mitades. No hace falta memorizar nada más.</aside>
+</section>
+
+<section class="slide" data-who="Francisco">
+<h2>Bits y nats: la misma regla con otra unidad</h2>
+<div class="cols">
+<div class="card"><h3>Bits</h3><p>Usan log₂. Preguntas de sí o no. Lo usan la compresión y las comunicaciones.</p></div>
+<div class="card"><h3>Nats</h3><p>Usan ln (logaritmo natural, base e ≈ 2.718). Es lo que usan PyTorch, JAX y TensorFlow.</p></div>
+</div>
+<p>Como kilómetros y millas: <span class="mark">1 bit ≈ 0.693 nats</span> · 1 nat ≈ 1.443 bits.</p>
+<p>Para pasar de nats a bits, divide entre 0.693 (o sea, entre ln 2).</p>
+<aside class="notes">Momento clave para el equipo: la loss que ven en los logs está en nats. Si alguien ve 0.693, ese número es exactamente 1 bit escrito en nats. Lo vamos a volver a ver.</aside>
+</section>
+
+<section class="slide sec" data-who="Francisco">
+<p class="sub">Parte 2 · 10 minutos</p>
+<h1>Entropía</h1>
+<p>Cuánta sorpresa esperas, en promedio.</p>
+<aside class="notes">Pasamos de un solo evento a todos los posibles.</aside>
+</section>
+
+<section class="slide" data-who="Francisco">
+<h2>Entropía = la sorpresa promedio</h2>
+<p class="eq">H(p) = Σ p(x) · log(1 / p(x))</p>
+<p>Traducción: toma la sorpresa de cada resultado y promedia, pesando por qué tan seguido sale.</p>
+<div class="bars">
+<div class="bar"><b>Moneda 90/10</b><div class="tr"><div class="fill y" style="width:18%">0.47 bits</div></div></div>
+<div class="bar"><b>Moneda justa</b><div class="tr"><div class="fill" style="width:39%">1 bit</div></div></div>
+<div class="bar"><b>Dado de 6</b><div class="tr"><div class="fill c" style="width:100%">2.58 bits</div></div></div>
+</div>
+<aside class="notes">La moneda cargada casi siempre cae cara: es predecible, por eso su entropía es baja. El dado tiene más opciones igual de probables: más incertidumbre. Siguiente diapositiva: lo pueden mover ustedes.</aside>
+</section>
+
+<section class="slide" data-who="Francisco">
+<h2>Mueve la moneda</h2>
+<label class="q" for="coin">Probabilidad de que caiga cara: <span id="coinV"></span></label>
+<input type="range" id="coin" min="1" max="99" value="90">
+<svg viewBox="0 0 420 230" role="img" aria-label="Curva de entropía de una moneda">
+<line x1="40" y1="195" x2="410" y2="195" stroke="currentColor" stroke-opacity=".4"/>
+<line x1="40" y1="15" x2="40" y2="195" stroke="currentColor" stroke-opacity=".4"/>
+<path id="coinC" fill="none" stroke="#3d7bd9" stroke-width="4"/>
+<circle id="coinD" r="9" fill="#ffd84a" stroke="#101418" stroke-width="2"/>
+<text x="34" y="22" text-anchor="end" font-size="13" fill="currentColor">1 bit</text>
+<text x="34" y="199" text-anchor="end" font-size="13" fill="currentColor">0</text>
+<text x="40" y="216" font-size="13" fill="currentColor">siempre cruz</text>
+<text x="410" y="216" font-size="13" text-anchor="end" fill="currentColor">siempre cara</text>
+</svg>
+<p class="read">Entropía: <span id="coinH"></span></p>
+<aside class="notes">Lleven el control al 50%: máxima duda, 1 bit. Llévenlo a un extremo: ya sabes qué va a pasar, la entropía cae a casi cero.</aside>
+</section>
+
+<section class="slide" data-who="Francisco">
+<h2>Entropía = lo mínimo a lo que puedes comprimir</h2>
+<p>El código Morse ya lo sabía: a lo común le toca un código corto.</p>
+<div class="cols">
+<div class="card"><h3>Letra E (muy común)</h3><p class="read">·</p><p>Un solo punto.</p></div>
+<div class="card"><h3>Letra Q (rara)</h3><p class="read">– – · –</p><p>Cuatro símbolos.</p></div>
+</div>
+<p>La entropía es el piso: <span class="mark">ningún código, en promedio, usa menos bits que la entropía</span>.</p>
+<aside class="notes">Esto es lo que demostró Shannon en 1948. Si quieren profundizar, la guía visual de entropía de la landing tiene un explorador interactivo de códigos.</aside>
+</section>
+
+<section class="slide sec" data-who="Gibrán">
+<p class="sub">Parte 3 · 12 minutos</p>
+<h1>Entropía cruzada</h1>
+<p>Lo que pagas cuando tus creencias no coinciden con la realidad.</p>
+<aside class="notes">Aquí entra Gibrán. Esta es la parte que conecta con la loss de todos los días.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>Crees una cosa, el mundo hace otra</h2>
+<div class="cols">
+<div class="card"><h3>p = la realidad</h3><p>Cómo salen de verdad los datos.</p></div>
+<div class="card"><h3>q = tu modelo</h3><p>Lo que tu modelo cree que va a salir.</p></div>
+</div>
+<p class="eq">H(p, q) = Σ p(x) · log(1 / q(x))</p>
+<p>Los eventos llegan según <strong>p</strong>, pero tú pagas la sorpresa según <strong>q</strong>.</p>
+<aside class="notes">Analogía: decides si llevar paraguas según tu pronóstico (q), pero te mojas según el clima real (p). Si tu pronóstico es malo, pagas más "sorpresa" de la necesaria.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>Ejemplo: ¿gato, perro o pájaro?</h2>
+<p>La foto es de un <strong>gato</strong>. El modelo responde:</p>
+<div class="bars">
+<div class="bar"><b>Gato</b><div class="tr"><div class="fill y" style="width:70%">0.70</div></div></div>
+<div class="bar"><b>Perro</b><div class="tr"><div class="fill g" style="width:20%">0.20</div></div></div>
+<div class="bar"><b>Pájaro</b><div class="tr"><div class="fill g" style="width:10%">0.10</div></div></div>
+</div>
+<p class="eq">loss = −ln(0.70) = 0.36 nats</p>
+<p>Con una sola respuesta correcta, <span class="mark">la entropía cruzada es solo −ln(la probabilidad que le diste a la respuesta correcta)</span>.</p>
+<aside class="notes">La etiqueta es one-hot: p = [1, 0, 0]. En la suma, todos los términos con p = 0 desaparecen y queda uno solo. Esa es toda la magia de nn.CrossEntropyLoss.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>Mueve la confianza del modelo</h2>
+<label class="q" for="conf">Probabilidad que el modelo le da a la respuesta correcta: <span id="confV"></span></label>
+<input type="range" id="conf" min="1" max="99" value="70">
+<svg viewBox="0 0 420 230" role="img" aria-label="Curva de la loss contra la confianza en la respuesta correcta">
+<line x1="40" y1="195" x2="410" y2="195" stroke="currentColor" stroke-opacity=".4"/>
+<line x1="40" y1="15" x2="40" y2="195" stroke="currentColor" stroke-opacity=".4"/>
+<path id="confC" fill="none" stroke="#ff6f59" stroke-width="4"/>
+<circle id="confD" r="9" fill="#ffd84a" stroke="#101418" stroke-width="2"/>
+<text x="34" y="22" text-anchor="end" font-size="13" fill="currentColor">4.6</text>
+<text x="34" y="199" text-anchor="end" font-size="13" fill="currentColor">0</text>
+<text x="40" y="216" font-size="13" fill="currentColor">1%</text>
+<text x="410" y="216" font-size="13" text-anchor="end" fill="currentColor">99%</text>
+</svg>
+<p class="read">Loss: <span id="confL"></span></p>
+<aside class="notes">Tres puntos para recordar: 99% → 0.01, 50% → 0.69, 1% → 4.6. Fíjense en que la curva se dispara a la izquierda.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>Equivocarse muy seguro sale carísimo</h2>
+<div class="cols">
+<div class="card"><h3>Modelo humilde</h3><p>“Gato 50%, perro 50%”</p><p class="read">loss = 0.69</p></div>
+<div class="card"><h3>Modelo arrogante</h3><p>“Perro 99%, gato 1%”</p><p class="read" style="color:var(--coral)">loss = 4.61</p></div>
+</div>
+<p>La loss no solo castiga el error: <span class="mark">castiga la seguridad mal puesta</span>. Por eso los modelos aprenden a dudar cuando no saben.</p>
+<aside class="notes">El arrogante paga casi 7 veces más. Esto explica por qué la cross-entropy produce probabilidades calibradas (más o menos) y no solo aciertos.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>KL: los bits que desperdicias</h2>
+<p class="eq">H(p, q) = H(p) + KL(p ‖ q)</p>
+<div class="bars">
+<div class="bar"><b>Lo que pagas</b><div class="tr"><div class="fill" style="width:55%">H(p): inevitable</div><div class="fill c" style="width:45%;margin-left:3px">KL: culpa del modelo</div></div></div>
+</div>
+<p><strong>H(p)</strong> no depende del modelo. Entonces, <span class="mark">bajar la entropía cruzada es lo mismo que bajar la KL</span>.</p>
+<p class="sub">Con etiquetas one-hot, H(p) = 0, así que ahí la entropía cruzada y la KL valen lo mismo.</p>
+<aside class="notes">KL = divergencia de Kullback-Leibler. Es una "distancia" (no simétrica) entre lo que crees y lo que es. Aparece en VAEs, en destilación y en RLHF.</aside>
+</section>
+
+<section class="slide sec" data-who="Gibrán">
+<p class="sub">Parte 4 · 10 minutos</p>
+<h1>Tu loss, en la vida real</h1>
+<p>Cómo leer los números de tus entrenamientos.</p>
+<aside class="notes">Ahora resolvemos la promesa del principio.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>De logits a loss en tres pasos</h2>
+<div class="bars">
+<div class="bar"><b>1. Logits</b><div class="tr"><div class="fill g" style="width:100%">[2.0, 0.5, −1.0]</div></div></div>
+<div class="bar"><b>2. Softmax</b><div class="tr"><div class="fill" style="width:100%">[0.79, 0.18, 0.04]</div></div></div>
+<div class="bar"><b>3. −ln(correcta)</b><div class="tr"><div class="fill y" style="width:100%">−ln(0.79) = 0.24 nats</div></div></div>
+</div>
+<p><code>nn.CrossEntropyLoss</code> hace los pasos 2 y 3 por ti. Por eso <span class="mark">le das logits, no probabilidades</span>.</p>
+<aside class="notes">Softmax: e elevado a cada logit, dividido entre la suma. Error común: aplicar softmax antes de CrossEntropyLoss. Así se aplica dos veces y el entrenamiento empeora sin marcar ningún error.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>Números que conviene reconocer</h2>
+<div class="cols">
+<div class="card"><p class="big">0.69</p><p>= ln 2. Clasificación binaria adivinando al azar.</p></div>
+<div class="card"><p class="big">2.30</p><p>= ln 10. Diez clases al azar. ¡La promesa del inicio!</p></div>
+<div class="card"><p class="big">10.8</p><p>= ln 50 000. Un LLM con 50 mil tokens, sin entrenar.</p></div>
+</div>
+<p>Si tu loss inicial <strong>no</strong> se parece a ln(número de clases), <span class="mark">revisa la inicialización o los datos</span>.</p>
+<aside class="notes">Un modelo recién inicializado reparte la probabilidad casi igual: 1/K para cada clase. Su loss es −ln(1/K) = ln K. Es una prueba de cordura gratis.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>Perplejidad: entre cuántas opciones duda tu modelo</h2>
+<p class="eq">perplejidad = e<sup>loss</sup></p>
+<div class="bars">
+<div class="bar"><b>loss 2.30</b><div class="tr"><div class="fill c" style="width:100%">duda entre 10</div></div></div>
+<div class="bar"><b>loss 1.39</b><div class="tr"><div class="fill" style="width:40%">duda entre 4</div></div></div>
+<div class="bar"><b>loss 0.69</b><div class="tr"><div class="fill y" style="width:20%">duda entre 2</div></div></div>
+</div>
+<p>Un LLM con perplejidad 8 está tan indeciso como si eligiera entre 8 tokens igual de probables.</p>
+<aside class="notes">La perplejidad convierte la loss en algo que se puede contar. Es la métrica clásica de los modelos de lenguaje.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>¿Por qué la loss nunca llega a cero?</h2>
+<p>Porque algunos datos son ambiguos de verdad: la misma foto borrosa podría ser gato o perro.</p>
+<p><span class="mark">El piso es la entropía de los datos.</span> Ni el mejor modelo del mundo baja de ahí.</p>
+<p>Si la loss de entrenamiento sí llega a ~0 y la de validación sube, el modelo está <strong>memorizando</strong>, no aprendiendo (sobreajuste).</p>
+<aside class="notes">Esto es justo lo que van a ver en la demo: la loss baja y se queda pegada a un piso que no es cero.</aside>
+</section>
+
+<section class="slide" data-who="Gibrán">
+<h2>Predecir bien = comprimir bien</h2>
+<p>Loss de un LLM en nats ÷ 0.693 = <strong>bits por token</strong>.</p>
+<p>Un modelo que predice bien el siguiente token, junto con un codificador aritmético, se vuelve un compresor: <span class="mark">cada bit que bajas de loss es un bit que ahorras al comprimir</span>.</p>
+<p class="sub">Por eso la playlist que nos compartieron se llama “Compression is Intelligence”.</p>
+<aside class="notes">Esto cierra el círculo: la parte 1 (bits), la parte 2 (compresión) y la parte 3 (loss) son la misma idea vista desde tres lados.</aside>
+</section>
+
+<section class="slide" data-who="Francisco y Gibrán">
+<h2>Demo: el corredor que aprende</h2>
+<iframe class="demo" src="juego.html?embed=1" title="Minijuego del corredor que aprende" loading="lazy"></iframe>
+<p class="hint">La puerta abierta sigue un patrón casi siempre, pero no siempre. Fíjense en la loss: empieza en ln 3 ≈ 1.10 y baja hasta un piso que no es cero.</p>
+<aside class="notes">Dejen correr el modelo unos 30 segundos. Luego cambien a "Juego yo" y pidan que alguien del público juegue. Pregunten: ¿por qué la loss no llega a cero? (respuesta: el patrón tiene azar; el piso es su entropía).</aside>
+</section>
+
+<section class="slide" data-who="Francisco y Gibrán">
+<h2>Chuleta</h2>
+<div class="gloss">
+<p><strong>Sorpresa:</strong> log(1/p). Lo raro cuesta más.</p>
+<p><strong>Bit:</strong> una pregunta de sí o no. Usa log₂.</p>
+<p><strong>Nat:</strong> lo mismo con ln. 1 bit ≈ 0.693 nats.</p>
+<p><strong>Entropía:</strong> sorpresa promedio. Lo mínimo para comprimir.</p>
+<p><strong>Entropía cruzada:</strong> sorpresa promedio usando las creencias del modelo.</p>
+<p><strong>KL:</strong> entropía cruzada − entropía. Los bits desperdiciados.</p>
+<p><strong>Loss (clasificación):</strong> −ln(prob. de la respuesta correcta), promediada.</p>
+<p><strong>Softmax:</strong> convierte logits en probabilidades.</p>
+<p><strong>Perplejidad:</strong> e<sup>loss</sup>. Entre cuántas opciones dudas.</p>
+<p><strong>Prueba de cordura:</strong> loss inicial ≈ ln(número de clases).</p>
+</div>
+<aside class="notes">Tómenle foto. También está en la landing.</aside>
+</section>
+
+<section class="slide sec" data-who="Francisco y Gibrán">
+<h1>¿Preguntas?</h1>
+<p>Para seguir: la playlist de 3Blue1Brown que compartió el equipo, el artículo “Visual Information Theory” de Christopher Olah y la guía visual de entropía de esta página.</p>
+<p class="sub"><a href="index.html">Volver a la página de la clase</a></p>
+<aside class="notes">Si sobra tiempo, abran el juego en modo "Juego yo" y hagan un concurso: quien termine con la loss promedio más baja.</aside>
+</section>
+
+</main>
+<aside id="side"><iframe id="sideF" title="Minijuego al lado de las diapositivas"></iframe></aside>
+</div>
+
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;border-top:1px solid var(--line);background:var(--bg);z-index:3}
+body.split #bar{right:38%}
+@media(max-width:760px){body.split #bar{right:0;bottom:42%}}
+#who{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#count{font-variant-numeric:tabular-nums;font-size:14px;color:var(--soft)}
+#bar button{font:600 14px Manrope,system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#bar button:focus-visible{outline:3px solid var(--blue)}
+#bar button[aria-pressed=true]{background:var(--y);color:#101418;border-color:var(--y)}
+#prog{position:fixed;left:0;bottom:56px;height:3px;background:var(--y);z-index:3}
+#notesBox{position:fixed;left:12px;right:12px;bottom:66px;max-height:40%;overflow:auto;background:#101418;color:#f2f4f6;border-radius:12px;padding:14px 18px;font-size:17px;display:none;z-index:4}
+body.notes #notesBox{display:block}
+body.split #notesBox{right:calc(38% + 12px)}
+@media(max-width:560px){.lbl{display:none}}
+</style>
+<div id="prog"></div>
+<div id="notesBox" aria-live="polite"></div>
+<nav id="bar" aria-label="Controles del deck">
+<span id="who"></span>
+<span id="count"></span>
+<button type="button" id="bPrev" aria-label="Anterior">←</button>
+<button type="button" id="bNext" aria-label="Siguiente">→</button>
+<button type="button" id="bNotes" aria-pressed="false">N<span class="lbl">otas</span></button>
+<button type="button" id="bGame" aria-pressed="false">J<span class="lbl">uego al lado</span></button>
+<button type="button" id="bFs" aria-label="Pantalla completa">F</button>
+</nav>
+
+<script>
+{
+const S=[...document.querySelectorAll('.slide')];
+let i=0;
+const $=id=>document.getElementById(id);
+function show(n,push){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('on',k===i));
+  $('who').textContent='Presenta: '+(S[i].dataset.who||'');
+  $('count').textContent=(i+1)+' / '+S.length;
+  $('prog').style.width=((i+1)/S.length*100)+'%';
+  const nt=S[i].querySelector('.notes');$('notesBox').textContent=nt?nt.textContent:'';
+  if(push!==false){try{history.replaceState(null,'','#s'+(i+1));}catch(e){location.hash='s'+(i+1);}}
+}
+const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);return m?+m[1]-1:0};
+addEventListener('hashchange',()=>show(fromHash(),false));
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&/Arrow/.test(e.key))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')toggleNotes();
+  else if(e.key==='j'||e.key==='J')toggleGame();
+  else if(e.key==='f'||e.key==='F')fs();
+});
+let tx=null;
+$('deck').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('deck').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60&&e.target.tagName!=='INPUT')show(i+(d<0?1:-1));tx=null},{passive:true});
+function toggleNotes(){const on=document.body.classList.toggle('notes');$('bNotes').setAttribute('aria-pressed',on);}
+function toggleGame(){const on=document.body.classList.toggle('split');$('bGame').setAttribute('aria-pressed',on);if(on&&!$('sideF').src)$('sideF').src='juego.html?embed=1&side=1';}
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
+$('bPrev').onclick=()=>show(i-1);$('bNext').onclick=()=>show(i+1);
+$('bNotes').onclick=toggleNotes;$('bGame').onclick=toggleGame;$('bFs').onclick=fs;
+
+/* moneda */
+const X=p=>40+p*370;
+const Hb=p=>p<=0||p>=1?0:-(p*Math.log2(p)+(1-p)*Math.log2(1-p));
+let d='';for(let k=0;k<=200;k++){const p=k/200;d+=(k?'L':'M')+X(p).toFixed(1)+' '+(195-Hb(p)*180).toFixed(1);}
+$('coinC').setAttribute('d',d);
+function coin(){const p=$('coin').value/100;$('coinV').textContent=Math.round(p*100)+'%';$('coinH').textContent=Hb(p).toFixed(2)+' bits';$('coinD').setAttribute('cx',X(p));$('coinD').setAttribute('cy',195-Hb(p)*180);}
+$('coin').addEventListener('input',coin);coin();
+
+/* loss */
+const Xq=q=>40+(q-.01)/.98*370,Yl=l=>195-Math.min(l,4.6052)/4.6052*180;
+d='';for(let k=0;k<=200;k++){const q=.01+k/200*.98;d+=(k?'L':'M')+Xq(q).toFixed(1)+' '+Yl(-Math.log(q)).toFixed(1);}
+$('confC').setAttribute('d',d);
+function conf(){const q=$('conf').value/100,l=-Math.log(q);$('confV').textContent=Math.round(q*100)+'%';$('confL').textContent=l.toFixed(2)+' nats ('+(l/Math.LN2).toFixed(2)+' bits)';$('confD').setAttribute('cx',Xq(q));$('confD').setAttribute('cy',Yl(l));}
+$('conf').addEventListener('input',conf);conf();
+
+show(fromHash(),false);
+}
+</script>
+</body>
+</html>
