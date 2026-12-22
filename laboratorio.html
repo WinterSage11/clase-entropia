@@ -275,7 +275,7 @@ td code{font-weight:600}
 <div class="wide">
 <div class="card"><h3>Longitud ideal según la probabilidad</h3><svg class="gsvg" id="gLen" viewBox="0 0 640 380" role="img" aria-label="Gráfica de la longitud ideal, logaritmo base 2 de 1 entre p"></svg><p class="cap">Cada vez que la probabilidad se reduce a la mitad, el código ideal crece un bit.</p></div>
 <div class="card rt"><h3>Del costo a la longitud</h3>
-<ol class="steps"><li>Un código de L bits cuesta<b>1 / 2<sup>L</sup></b></li><li>Despejamos la longitud<b>L = log₂(1 / costo)</b></li><li>Gastamos costo = p(x)<b>L(x) = log₂(1 / p(x))</b></li></ol>
+<ol class="steps"><li>Un código de L bits cuesta<b>1 / 2<sup>L</sup></b></li><li>Despejamos la longitud<b>L = log₂(1 / costo)</b></li><li>A cada palabra le damos un costo igual a su probabilidad<b>L(x) = log₂(1 / p(x))</b></li></ol>
 <h3>Prueba una probabilidad</h3><div class="res" id="lenRes"></div><div class="vals" id="lenVals"></div>
 <p class="note" id="lenMsg"></p></div>
 </div>
@@ -290,7 +290,7 @@ td code{font-weight:600}
 <table class="hcalc"><thead><tr><th>Palabra</th><th class="r">p(x)</th><th class="r">Bits</th><th class="r">p(x) × bits</th></tr></thead><tbody id="hBob"></tbody><tfoot><tr><td colspan="3">Entropía</td><td class="r" id="hBobT"></td></tr></tfoot></table>
 <p class="cap">También se escribe H(p) = −Σ p(x) log₂(p(x)). Es lo mismo, porque log(1/a) = −log(a).</p></div>
 <div class="card rt"><h3>También mide la incertidumbre</h3>
-<p style="color:var(--soft);margin:0 0 10px">¿Cuántas cosas pueden pasar, todas igual de probables?</p>
+<p style="color:var(--soft);margin:0 0 10px">¿Cuántos resultados posibles hay? Imagina que todos son igual de probables.</p>
 <div class="vals" id="optVals"></div><div class="opts" id="optDots" aria-hidden="true"></div><div class="res" id="optRes"></div>
 <p class="note" id="optMsg"></p></div>
 </div>
@@ -419,7 +419,7 @@ td code{font-weight:600}
 
 <section class="s" id="entrenar">
 <p class="eye">15 / Entrenar</p>
-<h2>Entrenar es parecerse a los datos</h2>
+<h2>¿Hasta dónde puede bajar la loss?</h2>
 <p class="lead">En cada paso, Alice ajusta sus probabilidades para sorprenderse menos con lo que dice Bob.</p>
 <div class="half">
 <div class="card"><h3>Lo que cree Alice</h3><div class="freq" id="tFreq"></div><p class="cap">Barra lisa: Bob, los datos. Barra rayada: Alice, el modelo.</p>
@@ -722,7 +722,7 @@ const LOSSES=[
   ['Alice antes de entrenar',TL[0],'Peor que adivinar al azar: duda más que si eligiera entre las 4 palabras sin saber nada. Apuesta por «gato», pero Bob habla más de perros.'],
   ['Adivinar al azar',Math.log(4),'Le da 1/4 a cada palabra. Es más o menos donde empieza un modelo sin entrenar.'],
   ['Alice ya entrenada',FLOOR,'Lo mejor posible con Bob: llegó a su entropía. Es buena, aunque no sea cero.'],
-  ['Una loss de 0.5',.5,'Demasiado buena: está por debajo de la entropía de Bob. Lo más probable es que el modelo haya memorizado sus datos.']];
+  ['Una loss de 0.5',.5,'Demasiado buena: está por debajo de la entropía de Bob. Lo más probable es que el modelo haya memorizado sus datos: es sobreajuste (overfitting).']];
 let bk=0;
 function goodDraw(){
   const [,v,m]=LOSSES[bk];
