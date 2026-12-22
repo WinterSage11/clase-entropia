@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El reto de las ocho palabras</title>
+<meta name="description" content="Asigna un código binario a ocho palabras y baja el promedio de bits sin que ningún código sea el inicio de otro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fafafa;--ink:#222222;--soft:#666666;--line:#e1e1e1;--panel:#ffffff;--cream:#fdeaea;--red:#cc0000;--bright:#ec0000;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip;border-top:4px solid var(--red)}
+h1,h2,h3{font-weight:700;margin:0;letter-spacing:-.045em;line-height:1.02}
+h2{font-size:clamp(36px,5.4vw,66px);margin:6px 0 12px}
+h3{font-size:24px;letter-spacing:-.03em;margin-bottom:12px}
+p{margin:0 0 1em}
+code,.m{font-family:var(--mono)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--bright);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1240px;margin:0 auto;padding:34px max(4vw,16px) 50px}
+.eye{font-family:var(--mono);font-size:14px;letter-spacing:.12em;color:var(--soft);text-transform:uppercase;display:flex;align-items:center;gap:14px}
+.eye::before{content:"";width:22px;height:2px;background:var(--red)}
+.lead{color:var(--soft);font-size:19px;max-width:62ch}
+.lead strong{color:var(--ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:26px 28px}
+.card.rt{border-top:3px solid var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;margin-top:22px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+@media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-block;font-family:var(--mono);background:var(--cream);padding:4px 9px;border-radius:4px;margin:0 6px 6px 0;font-size:17px;color:#990000}
+.note{background:#f5f5f5;border-left:3px solid var(--red);padding:12px 18px;color:#4a4a4a;margin-top:16px;border-radius:0 6px 6px 0}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:0 16px;min-height:44px;font-size:16px}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--bright);border-color:var(--bright);color:#fff;font-weight:600;font-size:19px;padding:0 22px}
+.chd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chd b{color:var(--red);font-weight:600;font-size:clamp(20px,2.4vw,28px)}
+.area{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;margin-top:30px}
+.ylab{display:flex;flex-direction:column;font-family:var(--mono);font-size:13px;color:var(--soft);text-align:right}
+.ylab div{display:flex;align-items:center;justify-content:flex-end;gap:10px;overflow:hidden;white-space:nowrap}
+.plot{position:relative;height:270px;background:#f7f7f7;border-bottom:1px solid #bbb;border-left:1px solid #bbb;display:flex;flex-direction:column}
+.plot .row{display:flex;min-height:0}
+.plot .cell{color:#fff;font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.55);overflow:hidden;transition:width .35s}
+.plot .dash{position:absolute;top:0;bottom:0;border-left:1.5px dashed #777}
+.xax{position:relative;height:40px;font-family:var(--mono);font-size:13px;color:var(--soft)}
+.xax span{position:absolute;top:4px;transform:translateX(-50%)}
+.xax .t{position:static;display:block;text-align:center;padding-top:20px;transform:none}
+.cap{color:var(--soft);font-size:15px;margin-top:4px}
+.grid{display:grid;gap:6px}
+.grow{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center}
+.grow>span{font-family:var(--mono);font-size:13px;color:var(--soft)}
+.gcells{display:flex;gap:4px}
+.gc{flex:1 1 0;min-height:44px;border:1px solid var(--line);background:#f4f4f4;border-radius:4px;font-family:var(--mono);font-size:14px;color:#4a4a4a;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px;overflow:hidden;white-space:nowrap}
+.gc:hover{border-color:var(--ink)}
+.gc.ch{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.gc.cf{background:repeating-linear-gradient(135deg,#eeeeee 0 6px,#dcdcdc 6px 8px);color:#8a8a8a}
+.gc.as{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.an{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:6px;background:#f8f8f8;padding:12px 6px;text-align:center;min-height:44px;color:#4a4a4a}
+.an .em{font-size:24px;display:block}
+.an b{display:block;font-size:20px;color:var(--c);margin-top:4px}
+.an small{font-family:var(--mono);font-size:13px;color:var(--soft)}
+.an.sel{background:#fff;box-shadow:0 0 0 2px var(--c) inset}
+.an.done small{color:var(--ink);font-weight:600}
+.cnt{font-family:var(--mono);font-size:14px;color:var(--soft);background:#f5f5f5;padding:6px 12px;border-radius:4px}
+.acts{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.gwrap{overflow-x:auto}
+.gwrap .grid{min-width:560px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:17px}
+th{font-weight:500;color:var(--soft);font-size:16px}
+td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:10px}
+td code{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.stats div{background:#f5f5f5;border-radius:6px;padding:12px 14px;color:var(--soft);font-size:15px}
+.stats b{display:block;font-size:30px;color:var(--red);font-weight:600;line-height:1.2}
+.stats b small{font-size:14px;color:var(--soft);font-weight:400}
+.sub2{color:var(--soft);margin:-4px 0 18px}
+h3.st{font-size:32px;margin-top:40px}
+.ylab{height:270px}
+.ylab>div:first-child{margin-bottom:18px}
+@media(max-width:600px){.card{padding:20px 16px}.gwrap .grid{min-width:700px}.gc{font-size:12px;padding:0}.an b{font-size:16px}.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<p class="eye">Reto interactivo</p>
+<h2>El reto de las ocho palabras</h2>
+<p class="lead">Con un código fijo usaríamos 3 bits por palabra. ¿Puedes bajar ese promedio sin que ningún código sea el inicio de otro?</p>
+<h3 class="st">La regla: ningún código puede ser el inicio de otro</h3>
+<p class="sub2">Los bits llegan pegados, sin separadores. Así se sabe dónde termina cada palabra.</p>
+<div class="half" style="margin-top:0">
+<div class="card rt"><h3>Con conflicto</h3><div><span class="chip">0</span><span class="chip">01</span><span class="chip">1</span></div><p style="color:var(--soft);margin:8px 0 0">El mensaje <code>01</code> puede ser una sola palabra o dos: <code>0 | 1</code>.</p></div>
+<div class="card rt"><h3>Sin conflicto</h3><div><span class="chip">0</span><span class="chip">10</span><span class="chip">11</span></div><p style="color:var(--soft);margin:8px 0 0">El mensaje <code>01011</code> solo se puede leer como <code>0 | 10 | 11</code>.</p></div>
+</div>
+<div class="card" style="margin-top:22px">
+<div class="chd"><h3>1. Elige un animal y asígnale un código</h3></div>
+<div class="chd" style="margin-bottom:14px"><span style="color:var(--soft)">Elige una tarjeta y luego toca una celda. Para quitar un código, vuelve a tocar la celda con el mismo animal seleccionado.</span><span class="cnt" id="rCnt"></span></div>
+<div class="cards" id="rCards"></div>
+<div class="gwrap"><div class="grid" id="rGrid"></div></div>
+<p class="note" id="rMsg">Elige un animal para empezar.</p>
+<div class="acts"><button class="btn" type="button" id="rRow">Mostrar otra fila</button><button class="btn" type="button" id="rReset">Reiniciar reto</button><button class="btn pri" type="button" id="rCheck">Verificar</button></div>
+</div>
+<h3 style="font-size:32px;margin-top:40px">2. Revisa el diccionario y el promedio</h3>
+<p class="sub2">Las probabilidades son fijas. El diccionario se actualiza con los códigos que colocas arriba.</p>
+<div class="half" style="margin-top:0">
+<div class="card"><h3>Tu diccionario</h3><table><thead><tr><th>Palabra</th><th>Probabilidad</th><th>Código</th></tr></thead><tbody id="rDict"></tbody></table></div>
+<div class="card"><div class="chd"><h3>El área es el promedio</h3><span class="m" style="color:var(--soft)">Σ p(x)L(x)</span></div>
+<div class="stats"><div>Promedio actual<b id="sAvg">—</b></div><div>Entropía<b>2.375 <small>bits</small></b></div><div>Brecha<b id="sGap">—</b></div></div>
+<div id="a3"></div>
+<p class="cap">Altura = probabilidad. Ancho = bits del código. La línea punteada marca el punto de partida de 3 bits.</p>
+<p class="note" id="rNote"></p></div>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AN=[{n:'perro',e:'🐶',p:.5,c:'#cc0000'},{n:'gato',e:'🐱',p:.125,c:'#5f6b76'},{n:'pez',e:'🐟',p:.0625,c:'#2f78c4'},{n:'ave',e:'🐦',p:.0625,c:'#4b4fcf'},{n:'zorro',e:'🦊',p:.0625,c:'#9e3667'},{n:'rana',e:'🐸',p:.0625,c:'#3c8446'},{n:'conejo',e:'🐰',p:.0625,c:'#7a5ea8'},{n:'tortuga',e:'🐢',p:.0625,c:'#137e84'}];
+const pct=p=>(p*100)+' %';
+function area(el,items,max,dash){
+  const lab=items.map(it=>`<div style="height:${it.p*100}%">${it.n}&nbsp;&nbsp;${it.f||''}</div>`).join('');
+  const rows=items.map(it=>`<div class="row" style="height:${it.p*100}%">${[...(it.code||'')].map(b=>`<div class="cell" title="${it.n}: probabilidad ${it.f||pct(it.p)}, código ${it.code}" style="width:${100/max}%;background:${it.c}">${it.p>=.06?b:''}</div>`).join('')}</div>`).join('');
+  const ticks=Array.from({length:max+1},(_,k)=>`<span style="left:${k/max*100}%">${k}</span>`).join('');
+  $(el).innerHTML=`<div class="area"><div class="ylab"><div style="height:0;overflow:visible;justify-content:flex-start;margin-top:-18px">p(x)</div>${lab}</div><div><div class="plot">${rows}${dash?`<div class="dash" style="left:${dash/max*100}%"></div>`:''}</div><div class="xax">${ticks}<span class="t">L(x): longitud en bits</span></div></div></div>`;
+}
+
+const clash=(a,b)=>a.startsWith(b)||b.startsWith(a);
+const codesOf=n=>Array.from({length:2**n},(_,k)=>k.toString(2).padStart(n,'0'));
+
+/* reto */
+let st={codes:{},rows:4},sel=null,rMsgT='Elige un animal para empezar.';
+function rDraw(){
+  const codes=st.codes,done=AN.filter(a=>codes[a.n]).length;
+  $('rCnt').textContent=done+' de 8 asignados';
+  $('rCards').innerHTML=AN.map(a=>`<button type="button" class="an${sel===a.n?' sel':''}${codes[a.n]?' done':''}" style="--c:${a.c}" data-a="${a.n}" aria-pressed="${sel===a.n}"><span class="em" aria-hidden="true">${a.e}</span>${a.n}<b>${pct(a.p)}</b><small>${codes[a.n]||'Sin código'}</small></button>`).join('');
+  const used=Object.entries(codes);
+  $('rGrid').innerHTML=Array.from({length:st.rows},(_,i)=>i+1).map(n=>`<div class="grow"><span>${n} bit${n>1?'s':''}</span><div class="gcells">${codesOf(n).map(c=>{const own=used.find(([,v])=>v===c);if(own){const a=AN.find(x=>x.n===own[0]);return `<button type="button" class="gc as" style="--c:${a.c}" data-c="${c}" title="${a.n}"><span aria-hidden="true">${a.e}</span>${n<=3?c:''}</button>`}const cf=used.some(([,v])=>clash(v,c));return `<button type="button" class="gc${cf?' cf':''}" data-c="${c}">${n<=4?c:''}</button>`}).join('')}</div></div>`).join('');
+  $('rMsg').textContent=rMsgT;
+  $('rRow').disabled=st.rows>=5;
+  $('rDict').innerHTML=AN.map(a=>`<tr style="--c:${a.c}"><td><span class="dot"></span><span aria-hidden="true">${a.e}</span> ${a.n}</td><td>${pct(a.p)}</td><td>${codes[a.n]?`<code>${codes[a.n]}</code>`:'–'}</td></tr>`).join('');
+  const mx=Math.max(4,st.rows);
+  area('a3',AN.map(a=>({n:a.e,p:a.p,c:a.c,code:codes[a.n]||'',f:''})),mx,3);
+  const pend=8-done;
+  if(pend){$('sAvg').innerHTML='—';$('sGap').innerHTML='—';$('rNote').textContent=`Asigna un código a las palabras pendientes (${pend}).`;}
+  else{const avg=AN.reduce((s,a)=>s+a.p*codes[a.n].length,0),gap=avg-2.375;
+    $('sAvg').innerHTML=`${avg.toFixed(3)} <small>bits</small>`;$('sGap').innerHTML=`${gap.toFixed(3)} <small>bits</small>`;
+    $('rNote').textContent=gap<1e-9?'¡Tu promedio es igual a la entropía! No se puede bajar más.':avg<3?`Bajaste de 3 a ${avg.toFixed(3)} bits. Todavía puedes acercarte a 2.375.`:`Tu promedio es ${avg.toFixed(3)} bits: todavía no le ganas al código fijo de 3 bits.`;}
+}
+$('rCards').addEventListener('click',e=>{const b=e.target.closest('.an');if(!b)return;sel=b.dataset.a;rMsgT=`Elegiste ${sel}. Ahora toca una celda para darle un código.`;rDraw();});
+$('rGrid').addEventListener('click',e=>{const b=e.target.closest('.gc');if(!b)return;const c=b.dataset.c;
+  if(!sel){rMsgT='Elige un animal para empezar.';return rDraw();}
+  if(st.codes[sel]===c){delete st.codes[sel];rMsgT=`Quitaste el código de ${sel}.`;return rDraw();}
+  const k=Object.entries(st.codes).find(([n,v])=>n!==sel&&clash(v,c));
+  if(k){rMsgT=`${c} choca con ${k[1]} (${k[0]}). Ningún código puede ser el inicio de otro.`;return rDraw();}
+  st.codes[sel]=c;rMsgT=`${sel} ahora usa ${c} (${c.length} bit${c.length>1?'s':''}).`;
+  const nx=AN.find(a=>!st.codes[a.n]);sel=nx?nx.n:null;rDraw();});
+$('rRow').onclick=()=>{st.rows=Math.min(5,st.rows+1);rDraw();};
+$('rReset').onclick=()=>{st={codes:{},rows:4};sel=null;rMsgT='Elige un animal para empezar.';rDraw();};
+$('rCheck').onclick=()=>{const pend=AN.filter(a=>!st.codes[a.n]).length;
+  if(pend){rMsgT=pend>1?`Faltan ${pend} palabras por codificar.`:'Falta 1 palabra por codificar.';}
+  else{const avg=AN.reduce((s,a)=>s+a.p*st.codes[a.n].length,0);rMsgT=Math.abs(avg-2.375)<1e-9?`¡Correcto! Sin conflictos y con ${avg.toFixed(3)} bits por palabra: igual a la entropía.`:`Sin conflictos: ${avg.toFixed(3)} bits por palabra. El mínimo posible es 2.375.`;}
+  rDraw();};
+rDraw();
+}
+</script>
+</body>
+</html>

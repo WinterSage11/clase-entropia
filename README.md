@@ -11,6 +11,7 @@ Presentan Francisco Lozano y Gibrán Morales.
 | `deck.html` | Las diapositivas (26), con notas para el expositor |
 | `juego.html` | Minijuego "El corredor que aprende": la loss en vivo |
 | `laboratorio.html` | Laboratorio de información de Gibrán (17 pantallas interactivas) |
+| `reto.html` | Solo el reto de las ocho palabras, sin respuestas, para mandarlo a los asistentes |
 | `guia.html` | Guía visual de entropía, con un explorador interactivo |
 
 Son páginas estáticas: no hay build ni dependencias. Para probarlas en local, abre `index.html`
